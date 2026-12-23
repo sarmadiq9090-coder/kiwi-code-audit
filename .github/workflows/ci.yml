@@ -1,156 +1,29 @@
-name: CI
+name: macOS 15 candidate validation
 on:
   push:
-  pull_request:
+    branches: ['validation/kiwi-061-macos15']
 permissions:
   contents: read
 jobs:
-  tests:
+  macos-validation:
+    name: macOS 15 / Python ${{ matrix.python }}
+    runs-on: macos-15
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
         python: ['3.10', '3.12']
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          ref: a346b951f07e3d1980f9624d8f655e06bc2dd7bf
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: ${{ matrix.python }}
+      - name: Verify original candidate and runtime
+        run: |
+          test "$(git rev-parse HEAD)" = 'a346b951f07e3d1980f9624d8f655e06bc2dd7bf'
+          python -c 'import platform; assert platform.system() == "Darwin"; assert platform.machine() == "arm64"; assert platform.mac_ver()[0].split(".")[0] == "15"; print(platform.platform(), platform.machine())'
       - run: python -m pip install .
       - run: python -m unittest discover -s tests -v
-  mcp:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.12'
-      - run: python -m pip install '.[mcp]'
-      - run: python -m unittest discover -s tests -v
-  package:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.12'
-      - run: python -m pip install setuptools==84.2.1 wheel==0.48.0
-      - run: python tools/check_package.py
-  browser:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.12'
-      - run: python -m pip install . playwright==1.62.0
-      - run: python -m playwright install --with-deps chromium
-      - run: python tools/check_html.py
-  python-analyzers:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - engine: ruff
-            package: ruff==0.11.13
-          - engine: bandit
-            package: bandit==1.8.6
-          - engine: semgrep
-            package: semgrep==1.121.0
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.11'
-      - run: python -m pip install . "${{ matrix.package }}"
-      - run: python tools/integration_probe.py "${{ matrix.engine }}"
-      - if: matrix.engine == 'ruff' || matrix.engine == 'bandit'
-        run: python tools/check_static_runner.py "${{ matrix.engine }}"
-  eslint:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.12'
-      - run: python -m pip install .
-      - run: npm install --prefix "$RUNNER_TEMP/kiwi-eslint" --ignore-scripts --no-audit --no-fund eslint@9.22.0
-      - run: |
-          KIWI_ESLINT="$RUNNER_TEMP/kiwi-eslint/node_modules/eslint/bin/eslint.js" python tools/integration_probe.py eslint
-  gitleaks:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.12'
-      - run: python -m pip install .
-      - run: |
-          GOBIN="$RUNNER_TEMP/kiwi-tools" go install github.com/zricethezav/gitleaks/v8@v8.24.3
-          echo "$RUNNER_TEMP/kiwi-tools" >> "$GITHUB_PATH"
-      - run: python tools/integration_probe.py gitleaks
-      - run: python tools/check_static_runner.py gitleaks
-  clippy:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.12'
-      - run: python -m pip install .
-      - run: rustup toolchain install 1.85.1 --profile minimal --component clippy
-      - run: python tools/integration_probe.py clippy
-  dotnet:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.12'
-      - run: python -m pip install .
-      - run: dotnet --list-sdks
-      - run: python tools/integration_probe.py dotnet
-  reviewdog:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.12'
-      - run: python -m pip install .
-      - run: |
-          GOBIN="$RUNNER_TEMP/kiwi-tools" go install github.com/reviewdog/reviewdog/cmd/reviewdog@v0.20.3
-          echo "$RUNNER_TEMP/kiwi-tools" >> "$GITHUB_PATH"
-      - run: python tools/check_reviewdog.py
