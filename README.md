@@ -1,4 +1,4 @@
-# Kiwi Code Audit 0.2.1
+# Kiwi Code Audit 0.3.0
 
 **A bounded, read-only code review and quality-gate orchestrator for developers, CI pipelines, and AI coding agents.**
 
@@ -15,8 +15,12 @@ kiwi-code-audit --version
 ```
 From the bundled wheel:
 ```sh
-python -m pip install kiwi_code_audit-0.2.1-py3-none-any.whl
+python -m pip install kiwi_code_audit-0.3.0-py3-none-any.whl
 ```
+
+## Workspace and AI-agent integration
+
+Version 0.3.0 adds stack discovery, compact repair tasks, changed-file review, opt-in static analyzer execution on bounded source copies, product-specific release gates and an offline portfolio dashboard. The CLI also exports Reviewdog RDJSON. See [WORKSPACE.md](WORKSPACE.md) for usage, mandatory safety boundaries, and example manifests.
 
 ## Quick start
 
@@ -59,11 +63,11 @@ Policy files use strict JSON with duplicate keys rejected. Supported fields:
 - `suppressions`: exact fingerprint, nonempty reason, owner and ISO expiry date. Suppressions expire automatically and are visible in the report. Fingerprints are location-based, not source hashes; review suppressions after edits. Suppression owner/reason are not copied to output.
 - Explicit CLI overrides can change the policy, so keep CI policy and arguments under review.
 
-Schemas: `policy.schema.json`, `report.schema.json`, `batch.schema.json` (manifest). All three are packaged in the wheel and available offline using `--schema`. The v2 report schema is not baseline-compatible with v0.1 reports.
+Schemas: `policy.schema.json`, `report.schema.json`, `batch.schema.json` (manifest), `checks.schema.json`, `changes.schema.json`, and `advisor.schema.json`. All six are packaged in the wheel and available offline using `--schema`. The v2 report schema is not baseline-compatible with v0.1 reports.
 
 ## External analyzer adapters
 
-Import **explicitly supplied local reports**. Kiwi never starts the external programs, installs them, runs project builds, contacts vulnerability databases, or trusts repository commands. Run selected analyzers separately in an isolated, trusted CI job with versions, configs and outputs reviewed.
+Import **explicitly supplied local reports**. The core audit command never starts external programs, installs them, runs project builds, contacts vulnerability databases, or trusts repository commands. The separate opt-in workspace static runner supports three fixed analyzers only (see WORKSPACE.md). Run selected analyzers separately in an isolated, trusted CI job with versions, configs and outputs reviewed.
 
 | Driver | Accepted input |
 |---|---|
@@ -114,7 +118,7 @@ Configure a local client:
 }
 ```
 
-Use the virtual environment's Windows interpreter path on Windows. The local stdio server exposes `audit_project`, `audit_projects` (up to five) and `list_rules`. Projects must be explicit relative directories below the configured root. Traversal, symlinks and junctions in project path components are denied. MCP uses smaller response/scan budgets and cannot import arbitrary report files, write files or override suppression/baseline policies.
+Use the virtual environment's Windows interpreter path on Windows. The local stdio server exposes six tools: `audit_project`, `audit_projects` (up to five), `list_rules`, `plan_project`, `review_compact` and `review_changes`. Projects must be explicit relative directories below the configured root. Traversal, symlinks and junctions in project path components are denied. MCP uses smaller response/scan budgets and cannot import arbitrary report files, write files or override suppression/baseline policies.
 
 ## Real-project calibration and testing
 
@@ -125,6 +129,6 @@ python -m pip install -e '.[mcp]'
 python -m unittest discover -s tests -v
 ```
 
-A multi-platform GitHub Actions test definition is included, with seven pinned or runner-provided analyzer probes on generated fixtures, deterministic wheel/RECORD verification and Chromium layout checks. The remote workflow has not run yet. The standalone probes execute only self-generated test fixtures, and are not part of the production scanner. See QUALITY.md, UPSTREAM_VERIFICATION.md, COMPETITIVE_REVIEW.md and ROADMAP.md.
+A multi-platform GitHub Actions test definition is included, with seven pinned or runner-provided analyzer probes on generated fixtures, three production static-runner probes, Reviewdog parser verification, deterministic wheel/RECORD verification and Chromium layout checks. See the current GitHub Actions run for hosted results. The standalone probes execute only self-generated test fixtures, and are not part of the production scanner. See QUALITY.md, UPSTREAM_VERIFICATION.md, COMPETITIVE_REVIEW.md and ROADMAP.md.
 
 MIT license. No third-party source or rule packs were imported.

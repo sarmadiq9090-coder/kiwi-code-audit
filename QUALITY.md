@@ -1,4 +1,20 @@
-# Quality report — v0.2.1
+# Quality report — v0.3.0 development branch
+
+## Local verification
+
+- 169/169 tests passed on Linux / Python 3.12, including real MCP stdio calls to six tools.
+- 30 additional regression tests cover language detection, explicit selected-file scans, containment, partial-scope gate denial, compact advisor omission counts, declared check evidence, release gate constraints, dashboard escaping, opt-in analyzer snapshot boundaries, and RDJSON output.
+- Verified all six JSON schemas and representative advisor/check/change documents with jsonschema.
+- Repeated calibration on the previously verified 30 selected source/configuration files of GH Release Preflight: 3,562 lines, 12 low complexity candidates, no high/medium findings under the same policy.
+- On that corpus, serialized compact review was 1,270 bytes versus 5,686 bytes for the full report (approximately 78% smaller); this is one byte-size observation, not a guaranteed token or runtime saving. A selected-file review read exactly two files and remained release-ineligible.
+
+- The new wheel was built twice with identical bytes and RECORD verified; clean install passed 168 core tests (the optional MCP test is deliberately skipped in that isolated environment).
+
+## Before merge or release
+
+Hosted CI must execute the complete cross-platform matrix, real MCP, package and dashboard browser checks, seven external engine probes including the three new explicit runner probes, and the Reviewdog parser. See the exact branch run for results. The environment locally lacks the standalone analyzer and Chromium executables; no local execution of them is claimed. The new local release gate uses declared evidence, not authenticated artifacts; it never publishes. The static runner requires external OS-level isolation. No actual FastKiwi product repository was changed by this development.
+
+## Historical verification — v0.2.1
 
 ## Verified locally
 

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "projects": [
+    {"name": "arrabha", "path": "arrabha", "policy": {"fail_on": "high"}},
+    {"name": "fastkiwi-hub", "path": "fastkiwi-hub", "policy": {"fail_on": "high"}},
+    {"name": "remember-me", "path": "remember-me", "policy": {"fail_on": "high"}},
+    {"name": "instawords", "path": "instawords", "policy": {"fail_on": "high"}},
+    {"name": "scan-kiwi", "path": "scan-kiwi", "policy": {"fail_on": "high"}},
+    {"name": "gh-release-preflight", "path": "gh-release-preflight", "policy": {"fail_on": "high"}}
+  ]
+}

@@ -5,6 +5,7 @@ import ast
 import io
 import tokenize
 import os
+import stat
 from collections import Counter
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -47,7 +48,7 @@ def language_for(relative: Path) -> str | None:
     return lang
 
 
-def scan_project(root: Path | str, limits: Limits = Limits(), exclude_dirs: tuple[str, ...] = ()) -> dict[str, Any]:
+def scan_project(root: Path | str, limits: Limits = Limits(), exclude_dirs: tuple[str, ...] = (), *, selected_paths: tuple[str, ...] | None = None) -> dict[str, Any]:
     limits.validate()
     root = Path(root)
     if not root.is_dir() or is_link(root):
@@ -83,88 +84,126 @@ def scan_project(root: Path | str, limits: Limits = Limits(), exclude_dirs: tupl
         seen.add(key)
         findings.append({**asdict(RULES[rule_id]), "path": path, "line": line, "source": "kiwi"})
 
-    # Every directory enumeration is bounded, including non-source files.
-    pending = [root]
-    while pending and entries < limits.max_entries and attempted < limits.max_files and total_bytes < limits.max_total_bytes:
-        directory = pending.pop()
+    def scan_file(path: Path, relative: Path, lang: str) -> None:
+        nonlocal attempted, scanned, total_bytes, total_lines, manifest_count
+        if attempted >= limits.max_files or total_bytes >= limits.max_total_bytes:
+            incomplete("file_or_byte_limit")
+            return
+        attempted += 1
         try:
-            if not directory.is_dir() or is_link(directory):
-                incomplete("directory_changed")
-                continue
-            with os.scandir(directory) as it:
-                children = []
-                for entry in it:
-                    if entries >= limits.max_entries:
-                        incomplete("entry_limit")
-                        break
-                    entries += 1
-                    children.append(entry)
-        except OSError:
-            incomplete("directory_read_error")
-            continue
-        for entry in sorted(children, key=lambda x: x.name):
-            path = Path(entry.path)
+            if '\\' in relative.as_posix():
+                raise ValueError("Unsupported source name")
+            display = normalize_path(relative.as_posix())
+            # Check every parent before accessing a leaf; read_under also anchors
+            # directory handles on POSIX and checks containment on Windows.
+            parent = root
+            for part in relative.parts[:-1]:
+                parent = parent / part
+                if is_link(parent) or not parent.is_dir():
+                    raise ValueError("Unsafe source parent")
+            before_stat = path.lstat()
+            if not stat.S_ISREG(before_stat.st_mode) or is_link(path):
+                raise ValueError("Not a regular source")
+            observed = (before_stat.st_dev, before_stat.st_ino, before_stat.st_size, before_stat.st_mtime_ns)
+            data = read_under(root, relative, min(limits.max_file_bytes, limits.max_total_bytes - total_bytes), root_identity)
+            total_bytes += len(data)
+            encoding = tokenize.detect_encoding(io.BytesIO(data).readline)[0] if lang == "python" else "utf-8-sig"
+            source = data.decode(encoding, errors="strict")
+        except (OSError, ValueError, UnicodeError, SyntaxError, LookupError):
+            incomplete("source_not_read")
+            return
+        observations.append((path, observed))
+        scanned += 1
+        languages[lang] += 1
+        total_lines += len(source.splitlines())
+        if relative.name in {"requirements.txt","Cargo.lock","package-lock.json","pnpm-lock.yaml","poetry.lock","uv.lock","go.sum","Pipfile.lock","packages.lock.json","pom.xml"}:
+            manifest_count += 1
+        for rule_id, line in extended_line_rules(source, lang):
+            add(rule_id, display, line)
+        if lang == "python":
             try:
-                if entry.is_symlink() or is_link(path):
-                    skipped["symlink"] += 1
-                    incomplete("symlink_not_scanned")
-                    continue
-                if entry.is_dir(follow_symlinks=False):
-                    if entry.name in ignored:
-                        skipped["excluded_directory"] += 1
-                    else:
-                        pending.append(path)
-                    continue
-                relative = path.relative_to(root)
-                lang = language_for(relative)
-                if lang is None:
-                    skipped["unsupported_file"] += 1
-                    continue
-                if attempted >= limits.max_files or total_bytes >= limits.max_total_bytes:
-                    incomplete("file_or_byte_limit")
-                    break
-                attempted += 1
-                if not entry.is_file(follow_symlinks=False):
-                    incomplete("non_regular_source")
-                    continue
-                try:
-                    if '\\' in relative.as_posix():
-                        raise ValueError('Unsupported source name')
-                    display = normalize_path(relative.as_posix())
-                    before_stat = path.lstat()
-                    observed = (before_stat.st_dev,before_stat.st_ino,before_stat.st_size,before_stat.st_mtime_ns)
-                    data = read_under(root, relative, min(limits.max_file_bytes, limits.max_total_bytes - total_bytes), root_identity)
-                    total_bytes += len(data)
-                    encoding = tokenize.detect_encoding(io.BytesIO(data).readline)[0] if lang == "python" else "utf-8-sig"
-                    source = data.decode(encoding, errors="strict")
-                except (OSError, ValueError, UnicodeError, SyntaxError, LookupError):
-                    incomplete("source_not_read")
-                    continue
-                observations.append((path, observed))
-                scanned += 1
-                languages[lang] += 1
-                total_lines += len(source.splitlines())
-                if relative.name in {"requirements.txt","Cargo.lock","package-lock.json","pnpm-lock.yaml","poetry.lock","uv.lock","go.sum","Pipfile.lock","packages.lock.json","pom.xml"}:
-                    manifest_count += 1
-                for rule_id, line in extended_line_rules(source, lang):
+                tree = ast.parse(source, filename="<source>")
+            except (SyntaxError, ValueError, RecursionError, MemoryError):
+                incomplete("python_parse_error")
+                return
+            try:
+                for rule_id, line in extended_python_rules(tree):
                     add(rule_id, display, line)
-                if lang == "python":
-                    try:
-                        tree = ast.parse(source, filename="<source>")
-                    except (SyntaxError, ValueError, RecursionError, MemoryError):
-                        incomplete("python_parse_error")
-                        continue
-                    try:
-                        for rule_id, line in extended_python_rules(tree):
-                            add(rule_id, display, line)
-                    except (RecursionError, MemoryError):
-                        incomplete("python_analysis_error")
+            except (RecursionError, MemoryError):
+                incomplete("python_analysis_error")
+
+    if selected_paths is not None:
+        if len(selected_paths) > min(1000, limits.max_entries):
+            raise ValueError("Too many selected paths")
+        if any(not isinstance(name, str) or normalize_path(name) != name or "\\" in name for name in selected_paths):
+            raise ValueError("Noncanonical changed path")
+        if len(set(selected_paths)) != len(selected_paths):
+            raise ValueError("Duplicate changed path")
+        for name in sorted(selected_paths):
+            entries += 1
+            relative = Path(name)
+            if any(part in ignored for part in relative.parts[:-1]):
+                incomplete("selected_path_excluded")
+                continue
+            lang = language_for(relative)
+            if lang is None:
+                skipped["unsupported_file"] += 1
+                continue
+            scan_file(root / relative, relative, lang)
+        if not scanned:
+            incomplete("no_supported_selected_sources")
+    else:
+        # Every directory enumeration is bounded, including non-source files.
+        pending = [root]
+        while pending and entries < limits.max_entries and attempted < limits.max_files and total_bytes < limits.max_total_bytes:
+            directory = pending.pop()
+            try:
+                if not directory.is_dir() or is_link(directory):
+                    incomplete("directory_changed")
+                    continue
+                with os.scandir(directory) as it:
+                    children = []
+                    for entry in it:
+                        if entries >= limits.max_entries:
+                            incomplete("entry_limit")
+                            break
+                        entries += 1
+                        children.append(entry)
             except OSError:
-                incomplete("entry_error")
-    if pending:
-        incomplete("scan_budget_exhausted")
-    if not scanned:
-        incomplete("no_supported_sources")
+                incomplete("directory_read_error")
+                continue
+            for entry in sorted(children, key=lambda x: x.name):
+                path = Path(entry.path)
+                try:
+                    if entry.is_symlink() or is_link(path):
+                        skipped["symlink"] += 1
+                        incomplete("symlink_not_scanned")
+                        continue
+                    if entry.is_dir(follow_symlinks=False):
+                        if entry.name in ignored:
+                            skipped["excluded_directory"] += 1
+                        else:
+                            pending.append(path)
+                        continue
+                    relative = path.relative_to(root)
+                    lang = language_for(relative)
+                    if lang is None:
+                        skipped["unsupported_file"] += 1
+                        continue
+                    if attempted >= limits.max_files or total_bytes >= limits.max_total_bytes:
+                        incomplete("file_or_byte_limit")
+                        break
+                    if not entry.is_file(follow_symlinks=False):
+                        attempted += 1
+                        incomplete("non_regular_source")
+                        continue
+                    scan_file(path, relative, lang)
+                except OSError:
+                    incomplete("entry_error")
+        if pending:
+            incomplete("scan_budget_exhausted")
+        if not scanned:
+            incomplete("no_supported_sources")
     # Detect changes visible in file metadata after the read. Not a filesystem snapshot.
     for path, old in observations:
         try:
@@ -179,10 +218,16 @@ def scan_project(root: Path | str, limits: Limits = Limits(), exclude_dirs: tupl
             incomplete("root_changed_during_scan")
     except OSError:
         incomplete("root_changed_during_scan")
+    selection_complete = not partial
+    if selected_paths is not None:
+        # A selected-file scan can review differences but never prove a full release.
+        incomplete("partial_scope")
     findings.sort(key=lambda f: (-SEVERITIES[f["severity"]], f["path"], f["line"], f["id"]))
     return {
         "schema_version": "2", "tool_version": __version__, "complete": not partial,
-        "scope": {"languages": dict(sorted(languages.items())), "files_scanned": scanned,
+        "scope": {"scan_mode": "changed" if selected_paths is not None else "full",
+                  **({"selection_complete": selection_complete, "selected_paths_count": len(selected_paths)} if selected_paths is not None else {}),
+                  "languages": dict(sorted(languages.items())), "files_scanned": scanned,
                   "files_attempted": attempted, "bytes_read": total_bytes, "entries_seen": entries,
                   "lines_scanned": total_lines, "dependency_manifests_seen": manifest_count,
                   "excluded_directory_names": sorted(ignored), "skipped": dict(sorted(skipped.items())),

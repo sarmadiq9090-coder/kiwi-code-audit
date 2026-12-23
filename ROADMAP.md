@@ -15,6 +15,12 @@
 - Added offline reproducibility/RECORD checking and clean-wheel installation gates.
 - Prepared CI probes for seven real analyzer binaries and Chromium responsive smoke testing (not yet run).
 
+## Completed in 0.3.0 development
+- Metadata-only multi-language plan and six FastKiwi profiles.
+- Bounded selected-file review, compact model-friendly tasks and six MCP tools.
+- Explicit optional static snapshot execution for Ruff, Bandit and Gitleaks; RDJSON export for Reviewdog.
+- Full local release gate verifying declared check states/commit and required engine artifacts; offline multi-project dashboard.
+
 ## Next
 - Verify adapter compatibility with installed, pinned analyzers and representative source repositories on all platforms.
 - Add optional isolated analyzer execution only after a reviewed sandbox/threat model, typed fixed commands and explicit operator approval; never run untrusted repository scripts by default.

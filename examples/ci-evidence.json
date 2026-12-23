@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "commit": "0000000000000000000000000000000000000000",
+  "checks": [
+    {"name": "build", "status": "queued"},
+    {"name": "tests", "status": "queued"}
+  ]
+}

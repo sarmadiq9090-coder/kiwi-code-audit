@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0
+
+- Stack discovery and FastKiwi profile-specific quality check recommendations.
+- Truly selected-file, fail-closed incremental review; compact AI repair tasks, bounded locations and omission counts.
+- Six read-only MCP tools, strict schema resources, offline portfolio dashboard.
+- Explicit static snapshot execution for trusted Ruff, Bandit and Gitleaks binaries.
+- Local full release policy and declared CI/commit evidence gate; no release publishing or provenance claims.
+- Reviewdog RDJSON export and real parser CI probe.
+
 ## 0.2.1
 
 ### Fixed

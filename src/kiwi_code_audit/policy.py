@@ -81,6 +81,8 @@ def mark_incomplete(report: dict, reason: str) -> None:
 def apply_policy(report: dict, policy: dict, imports: list[dict] | None = None,
                  baseline: dict | None = None, today: date | None = None) -> dict:
     p = validate_policy(policy)
+    if report.get("scope",{}).get("scan_mode") == "changed" and report.get("complete") is True:
+        mark_incomplete(report,"partial_scope")
     imports = imports or []
     today = today or datetime.now(timezone.utc).date()
     observed = {x["engine"] for x in imports if x["complete"]}
@@ -118,7 +120,7 @@ def apply_policy(report: dict, policy: dict, imports: list[dict] | None = None,
     report["policy_digest"] = digest(p)
     report["comparison_scope"] = digest({
         "project_id": p["project_id"], "policy": digest({k: v for k, v in p.items() if k != "gate"}), "tool_version": __version__,
-        "limits": report["scope"]["limits"], "excluded": report["scope"]["excluded_directory_names"],
+        "scan_mode": report["scope"].get("scan_mode", "full"), "limits": report["scope"]["limits"], "excluded": report["scope"]["excluded_directory_names"],
         "engines": sorted({item["engine"] for item in imports}),
     })
     report["baseline"] = None
@@ -144,6 +146,8 @@ def apply_policy(report: dict, policy: dict, imports: list[dict] | None = None,
 def validate_snapshot(report: Any) -> dict:
     if not isinstance(report, dict) or report.get("schema_version") != "2" or report.get("tool_version") != __version__ or report.get("complete") is not True:
         raise ValueError("Incomplete or incompatible snapshot")
+    if report.get("scope",{}).get("scan_mode","full") != "full":
+        raise ValueError("Partial snapshot cannot be a baseline")
     if not isinstance(report.get("comparison_scope"), str) or not HEX.fullmatch(report["comparison_scope"]):
         raise ValueError("Invalid scope")
     rows = report.get("findings")

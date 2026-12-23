@@ -71,3 +71,14 @@ def render_text(report: dict) -> str:
     if not report["complete"]:
         lines.append(f"Incomplete: {report['incomplete_reasons']}")
     return "\n".join(lines) + "\n"
+
+def render_rdjson(report: dict) -> dict:
+    """Reviewdog diagnostics; no edits, source snippets or network actions."""
+    if report.get("complete") is not True or report.get("scope",{}).get("scan_mode","full")!="full":
+        return {"error":"Incomplete or partial audits cannot be exported as RDJSON."}
+    severity = {"critical":"ERROR","high":"ERROR","medium":"WARNING","low":"INFO","info":"INFO"}
+    return {"source":{"name":"kiwi-code-audit"},"diagnostics":[
+        {"message":f["title"] + ". " + f["remediation"],
+         "location":{"path":f["path"],"range":{"start":{"line":f["line"],"column":1}}},
+         "severity":severity[f["severity"]],"code":{"value":f["id"]}}
+        for f in report["findings"] if not f.get("suppressed")]}

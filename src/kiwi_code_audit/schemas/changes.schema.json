@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kiwi changed existing source paths v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "paths"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "paths": {
+      "type": "array",
+      "maxItems": 1000,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500
+      }
+    }
+  }
+}
