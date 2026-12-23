@@ -6,13 +6,12 @@ import xml.etree.ElementTree as ET
 from collections import Counter
 from pathlib import Path
 from .adapters import _object, _not_constant
-from .insights import envelope, project_inventory
+from .insights_common import envelope, project_inventory
+from .package_identity import PACKAGE, VERSION, _name
 from .paths import is_link, read_under, safe_read
 
-PACKAGE = re.compile(r"[A-Za-z0-9@_.+/-]{1,150}\Z")
-VERSION = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.+!-]{0,99}\Z")
 PIN = re.compile(r"([A-Za-z0-9_.-]+)==([A-Za-z0-9][A-Za-z0-9_.+!-]{0,99})\Z")
-SUPPORTED = {"requirements.txt","package-lock.json","packages.lock.json","Cargo.lock"}
+SUPPORTED = {"requirements.txt","package-lock.json","packages.lock.json","Cargo.lock","Pipfile.lock","poetry.lock","uv.lock","composer.lock","go.mod"}
 KNOWN_LICENSES = frozenset({"MIT","Apache-2.0","BSD-2-Clause","BSD-3-Clause","ISC","MPL-2.0","GPL-2.0-only","GPL-2.0-or-later","GPL-3.0-only","GPL-3.0-or-later","LGPL-2.1-only","LGPL-2.1-or-later","LGPL-3.0-only","LGPL-3.0-or-later","AGPL-3.0-only","AGPL-3.0-or-later","Unlicense","CC0-1.0","Zlib","0BSD"})
 FILE_BYTES = 4 * 1024 * 1024
 TOTAL_BYTES = 12 * 1024 * 1024
@@ -28,16 +27,96 @@ def _packages(name,data):
             if not match:
                 raise ValueError("Unsupported requirement")
             yield "pypi",match[1],match[2],None
-    elif name == "Cargo.lock":
+    elif name in {"Cargo.lock","poetry.lock","uv.lock"}:
         try:
             import tomllib
         except ImportError:
             raise ValueError("TOML parser requires Python 3.11+") from None
         doc = tomllib.loads(data.decode("utf-8"))
+        if not isinstance(doc["package"],list):
+            raise ValueError("Invalid TOML package list")
         for p in doc["package"]:
-            yield "cargo",p["name"],p["version"],None
+            if name=="Cargo.lock":
+                yield "cargo",p["name"],p["version"],None
+            elif name=="poetry.lock":
+                source=p.get("source")
+                if source is not None and (not isinstance(source,dict) or source.get("type")!="legacy"):
+                    raise ValueError("Unsupported Poetry dependency source")
+                yield "pypi",p["name"],p["version"],None
+            else:
+                source=p["source"]
+                if not isinstance(source,dict):
+                    raise ValueError("Invalid uv package source")
+                if source in ({"editable":"."},{"virtual":"."}):
+                    continue # explicit root project, not an external package
+                if set(source)!={"registry"} or not isinstance(source["registry"],str):
+                    raise ValueError("Unsupported uv dependency source")
+                yield "pypi",p["name"],p["version"],None
+    elif name=="go.mod":
+        block=False
+        directives=set()
+        required=set()
+        def module_path(value):
+            return (bool(re.fullmatch(r"[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*",value))
+                    and not set(value.split("/")) & {".",".."})
+        for line in data.decode("utf-8-sig").splitlines():
+            line=line.split("//",1)[0].strip()
+            if not line:
+                continue
+            if re.fullmatch(r"require\s*\(",line) and not block:
+                block=True
+                continue
+            if block and line==")":
+                block=False
+                continue
+            if block or re.match(r"require\s+",line):
+                parts=(line if block else line[7:]).split()
+                if len(parts)!=2 or "/" not in parts[0] or not module_path(parts[0]) or parts[0] in required or not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+(?:[-+][A-Za-z0-9.+-]+)?",parts[1]):
+                    raise ValueError("Unsupported or duplicate Go requirement")
+                required.add(parts[0])
+                yield "go",parts[0],parts[1],None
+            else:
+                parts=line.split()
+                if len(parts)!=2 or parts[0] in directives:
+                    raise ValueError("Unsupported or duplicate Go directive")
+                directive,value=parts
+                valid=(directive=="module" and module_path(value)
+                       or directive=="go" and re.fullmatch(r"[0-9]+\.[0-9]+(?:\.[0-9]+)?",value)
+                       or directive=="toolchain" and re.fullmatch(r"default|go[0-9]+\.[0-9]+(?:\.[0-9]+)?",value))
+                if not valid:
+                    raise ValueError("Unsupported Go directive, replacement or exclusion")
+                directives.add(directive)
+        if block or "module" not in directives:
+            raise ValueError("Missing module directive or unclosed Go require block")
     else:
         doc = json.loads(data,object_pairs_hook=_object,parse_constant=_not_constant)
+        if name=="Pipfile.lock":
+            if not isinstance(doc,dict) or not any(k in doc for k in ("default","develop")):
+                raise ValueError("Missing Pipfile groups")
+            for group,packages in doc.items():
+                if group=="_meta":
+                    continue
+                if not isinstance(packages,dict):
+                    raise ValueError("Invalid Pipfile group")
+                for key,p in packages.items():
+                    if not isinstance(p,dict) or any(k in p for k in ("git","path","file","hg","svn","bzr","editable")):
+                        raise ValueError("Unsupported Pipfile source")
+                    version=p["version"]
+                    if not isinstance(version,str) or not version.startswith("=="):
+                        raise ValueError("Not an exact Pipfile version")
+                    yield "pypi",key,version[2:],None
+            return
+        if name=="composer.lock":
+            for group in ("packages","packages-dev"):
+                if not isinstance(doc.get(group),list):
+                    raise ValueError("Invalid Composer group")
+                for p in doc[group]:
+                    if not isinstance(p,dict) or not re.fullmatch(r"[a-z0-9_.-]+/[a-z0-9_.-]+",p["name"]) or not re.fullmatch(r"(?i)v?[0-9]+(?:\.[0-9]+){0,3}(?:[-_.]?(?:alpha|beta|rc|patch|pl|p|a|b)[-_.]?[0-9]*)?(?:\+[a-z0-9.-]+)?",p["version"]):
+                        raise ValueError("Unsupported Composer package")
+                    licenses=p.get("license",[])
+                    lic=licenses[0] if isinstance(licenses,list) and len(licenses)==1 and isinstance(licenses[0],str) and licenses[0] in KNOWN_LICENSES else None
+                    yield "composer",p["name"],p["version"],lic
+            return
         if name == "package-lock.json":
             if type(doc["lockfileVersion"]) is not int or doc["lockfileVersion"] not in (2,3) or not isinstance(doc["packages"],dict):
                 raise ValueError("Unsupported lockfile format")
@@ -62,7 +141,10 @@ def _packages(name,data):
 
 def dependencies(root: Path) -> dict:
     root, identity, observed, errors = project_inventory(root)
-    manifests = observed["dependency_files"]
+    files = set(observed["dependency_files"])
+    # go.sum is a checksum list, not a resolved dependency inventory.
+    # Use the paired go.mod declarations; a lone go.sum remains incomplete.
+    manifests = [p for p in sorted(files) if not (Path(p).name=="go.sum" and Path(p).with_name("go.mod").as_posix() in files)]
     # Absence of a recognized lock is not evidence of zero dependencies.
     if not manifests:
         errors["no_supported_lock_observed"] += 1
@@ -85,6 +167,8 @@ def dependencies(root: Path) -> dict:
             for ecosystem,package,version,license_value in _packages(name,raw):
                 if not isinstance(package,str) or not PACKAGE.fullmatch(package) or not isinstance(version,str) or not VERSION.fullmatch(version):
                     raise ValueError("Invalid package identity")
+                if ecosystem=="pypi" and not re.fullmatch(r"(?i)v?(?:[0-9]+!)?[0-9]+(?:\.[0-9]+)*(?:[-_.]?(?:alpha|a|beta|b|preview|pre|c|rc)[-_.]?[0-9]*)?(?:(?:-[0-9]+)|(?:[-_.]?(?:post|rev|r)[-_.]?[0-9]*))?(?:[-_.]?dev[-_.]?[0-9]*)?(?:\+[a-z0-9]+(?:[-_.][a-z0-9]+)*)?",version):
+                    raise ValueError("Invalid exact PyPI version")
                 staged.add((ecosystem,package,version,relative,license_value or ""))
                 if len(staged)+len(result) > 5000:
                     raise ValueError("Package limit")
@@ -255,3 +339,37 @@ def cyclonedx(inventory_report: dict) -> dict:
             "metadata":{"tools":{"components":[{"type":"application","name":"Kiwi Code Audit","version":__version__}]},
                         "properties":[{"name":"kiwi:scope","value":"Local dependency declarations only; installed components, licenses, relationships and integrity unverified."}]},
             "components":components,"compositions":[{"aggregate":"incomplete"}]}
+
+
+def dependency_changes(before: Path, after: Path) -> dict:
+    """Compare explicit local declaration snapshots; do not infer version ordering."""
+    from collections import defaultdict
+    before,after=Path(before),Path(after)
+    if is_link(before) or is_link(after) or before.resolve()==after.resolve():
+        raise ValueError("Choose distinct real snapshots")
+    a,b=dependencies(before),dependencies(after)
+    errors=Counter()
+    if not a["complete"]:errors["before_inventory_incomplete"]+=1
+    if not b["complete"]:errors["after_inventory_incomplete"]+=1
+    changes=[]
+    count=0
+    if not errors:
+        def identities(report):
+            groups=defaultdict(set)
+            for p in report["packages"]:
+                groups[(p["ecosystem"],_name(p["ecosystem"],p["name"]))].add(p["version"])
+            return groups
+        old,new=identities(a),identities(b)
+        for key in sorted(set(old)|set(new)):
+            left,right=old.get(key,set()),new.get(key,set())
+            if left==right:
+                continue
+            count+=1
+            if len(left)>20 or len(right)>20 or len(changes)>=100:
+                errors["change_output_limit"]+=1
+                continue
+            changes.append({"ecosystem":key[0],"name":key[1],"before":sorted(left),"after":sorted(right),
+                            "change":"added" if not left else "removed" if not right else "versions_changed"})
+    return {**envelope("dependency_change_review",errors),"changes":changes,"change_count":count,
+            "scope":"Exact declared versions only; no semantic version ordering, installed graph or advisory lookup",
+            "result":"incomplete" if errors else "review"}

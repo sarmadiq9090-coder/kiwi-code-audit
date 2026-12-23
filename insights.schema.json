@@ -231,7 +231,9 @@
                   "pypi",
                   "npm",
                   "cargo",
-                  "nuget"
+                  "nuget",
+                  "go",
+                  "composer"
                 ]
               },
               "name": {
@@ -787,7 +789,9 @@
                   "pypi",
                   "npm",
                   "cargo",
-                  "nuget"
+                  "nuget",
+                  "go",
+                  "composer"
                 ]
               },
               "name": {
@@ -873,7 +877,9 @@
                   "pypi",
                   "npm",
                   "cargo",
-                  "nuget"
+                  "nuget",
+                  "go",
+                  "composer"
                 ]
               },
               "name": {
@@ -938,6 +944,916 @@
           "const": "1"
         },
         "kind": {
+          "const": "live_osv_review"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "incomplete_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "release_eligible": {
+          "const": false
+        },
+        "service": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "packages_observed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "packages_queried": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "matches": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ecosystem": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "advisory_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ecosystem",
+              "name",
+              "version",
+              "advisory_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "result": {
+          "enum": [
+            "incomplete",
+            "fail",
+            "review"
+          ]
+        },
+        "inventory_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "checked_epoch": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "complete",
+        "incomplete_reasons",
+        "release_eligible",
+        "service",
+        "scope",
+        "packages_observed",
+        "packages_queried",
+        "matches",
+        "result"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "kind": {
+          "const": "artifact_hash"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "incomplete_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "release_eligible": {
+          "const": false
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "complete",
+        "incomplete_reasons",
+        "release_eligible",
+        "sha256",
+        "size_bytes"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "kind": {
+          "const": "virustotal_hash_review"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "incomplete_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "release_eligible": {
+          "const": false
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "source": {
+          "type": "string"
+        },
+        "stats": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "malicious": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "suspicious": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "harmless": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "undetected": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "timeout": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "confirmed-timeout": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "failure": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "type-unsupported": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "malicious",
+                "suspicious",
+                "harmless",
+                "undetected",
+                "timeout",
+                "confirmed-timeout",
+                "failure",
+                "type-unsupported"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "last_analysis_epoch": {
+          "type": [
+            "null",
+            "integer"
+          ],
+          "minimum": 0
+        },
+        "scope": {
+          "type": "string"
+        },
+        "result": {
+          "enum": [
+            "incomplete",
+            "fail",
+            "review"
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "complete",
+        "incomplete_reasons",
+        "release_eligible",
+        "sha256",
+        "source",
+        "stats",
+        "last_analysis_epoch",
+        "scope",
+        "result"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "kind": {
+          "const": "exe_preflight"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "incomplete_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "release_eligible": {
+          "const": false
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "size_bytes": {
+          "type": [
+            "null",
+            "integer"
+          ],
+          "minimum": 0
+        },
+        "pe": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "machine": {
+                  "enum": [
+                    "x86",
+                    "x64",
+                    "arm64",
+                    "other"
+                  ]
+                },
+                "format": {
+                  "enum": [
+                    "PE32",
+                    "PE32+"
+                  ]
+                },
+                "sections": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "writable_executable_sections": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "embedded_pkcs7_table_present": {
+                  "type": "boolean"
+                },
+                "authenticode_verified": {
+                  "const": false
+                }
+              },
+              "required": [
+                "machine",
+                "format",
+                "sections",
+                "writable_executable_sections",
+                "embedded_pkcs7_table_present",
+                "authenticode_verified"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reputation": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "schema_version": {
+                  "const": "1"
+                },
+                "kind": {
+                  "const": "virustotal_hash_review"
+                },
+                "complete": {
+                  "type": "boolean"
+                },
+                "incomplete_reasons": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "release_eligible": {
+                  "const": false
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "source": {
+                  "type": "string"
+                },
+                "stats": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "malicious": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "suspicious": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "harmless": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "undetected": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "timeout": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "confirmed-timeout": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "failure": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "type-unsupported": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "malicious",
+                        "suspicious",
+                        "harmless",
+                        "undetected",
+                        "timeout",
+                        "confirmed-timeout",
+                        "failure",
+                        "type-unsupported"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "last_analysis_epoch": {
+                  "type": [
+                    "null",
+                    "integer"
+                  ],
+                  "minimum": 0
+                },
+                "scope": {
+                  "type": "string"
+                },
+                "result": {
+                  "enum": [
+                    "incomplete",
+                    "fail",
+                    "review"
+                  ]
+                }
+              },
+              "required": [
+                "schema_version",
+                "kind",
+                "complete",
+                "incomplete_reasons",
+                "release_eligible",
+                "sha256",
+                "source",
+                "stats",
+                "last_analysis_epoch",
+                "scope",
+                "result"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "antivirus_scan_executed": {
+          "type": "boolean"
+        },
+        "signature_verified": {
+          "const": false
+        },
+        "max_reputation_age_days": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "scope": {
+          "type": "string"
+        },
+        "result": {
+          "enum": [
+            "incomplete",
+            "fail",
+            "review"
+          ]
+        },
+        "antivirus": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "schema_version": {
+                  "const": "1"
+                },
+                "kind": {
+                  "const": "artifact_antivirus_review"
+                },
+                "complete": {
+                  "type": "boolean"
+                },
+                "incomplete_reasons": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "release_eligible": {
+                  "const": false
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "size_bytes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "engine": {
+                  "const": "ClamAV"
+                },
+                "scan_attempted": {
+                  "type": "boolean"
+                },
+                "scanner_exit_code": {
+                  "enum": [
+                    0,
+                    1,
+                    2,
+                    null
+                  ]
+                },
+                "database_max_age_days_requested": {
+                  "const": 3
+                },
+                "scope": {
+                  "type": "string"
+                },
+                "result": {
+                  "enum": [
+                    "incomplete",
+                    "fail",
+                    "review"
+                  ]
+                },
+                "scanned_files": {
+                  "type": [
+                    "null",
+                    "integer"
+                  ],
+                  "minimum": 0
+                },
+                "infected_files": {
+                  "type": [
+                    "null",
+                    "integer"
+                  ],
+                  "minimum": 0
+                },
+                "known_signatures": {
+                  "type": [
+                    "null",
+                    "integer"
+                  ],
+                  "minimum": 0
+                },
+                "scan_completed_epoch": {
+                  "type": [
+                    "null",
+                    "integer"
+                  ],
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "schema_version",
+                "kind",
+                "complete",
+                "incomplete_reasons",
+                "release_eligible",
+                "sha256",
+                "size_bytes",
+                "engine",
+                "scan_attempted",
+                "scanner_exit_code",
+                "database_max_age_days_requested",
+                "scope",
+                "result",
+                "scanned_files",
+                "infected_files",
+                "known_signatures"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "complete",
+        "incomplete_reasons",
+        "release_eligible",
+        "sha256",
+        "size_bytes",
+        "pe",
+        "reputation",
+        "antivirus_scan_executed",
+        "signature_verified",
+        "max_reputation_age_days",
+        "scope",
+        "result"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "antivirus_scan_executed": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "antivirus"
+            ],
+            "properties": {
+              "antivirus": {
+                "type": "object",
+                "properties": {
+                  "complete": {
+                    "const": true
+                  },
+                  "scan_attempted": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "complete",
+                  "scan_attempted"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "kind": {
+          "const": "github_alert_review"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "incomplete_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "release_eligible": {
+          "const": false
+        },
+        "expected_ref": {
+          "type": "string"
+        },
+        "expected_commit": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "observed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "closed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "alerts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "number": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "rule_id": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "severity": {
+                "enum": [
+                  "critical",
+                  "high",
+                  "medium",
+                  "low",
+                  "info"
+                ]
+              }
+            },
+            "required": [
+              "number",
+              "rule_id",
+              "path",
+              "line",
+              "severity"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "result": {
+          "enum": [
+            "incomplete",
+            "fail",
+            "review"
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "complete",
+        "incomplete_reasons",
+        "release_eligible",
+        "expected_ref",
+        "expected_commit",
+        "scope",
+        "observed",
+        "closed",
+        "alerts",
+        "result"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "kind": {
+          "const": "candidate_verification"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "incomplete_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "release_eligible": {
+          "const": false
+        },
+        "scope": {
+          "type": "string"
+        },
+        "comparison": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "new": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "resolved": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "unchanged": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "worsened": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "improved": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "identity": {
+                  "const": "exact-location-v1"
+                },
+                "provenance_verified": {
+                  "const": false
+                }
+              },
+              "required": [
+                "new",
+                "resolved",
+                "unchanged",
+                "worsened",
+                "improved",
+                "identity",
+                "provenance_verified"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "new_high_candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "severity": {
+                "enum": [
+                  "critical",
+                  "high",
+                  "medium",
+                  "low",
+                  "info"
+                ]
+              },
+              "fingerprint": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "id",
+              "path",
+              "line",
+              "severity",
+              "fingerprint"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "current_high_count": {
+          "type": [
+            "null",
+            "integer"
+          ],
+          "minimum": 0
+        },
+        "result": {
+          "enum": [
+            "incomplete",
+            "fail",
+            "review"
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "complete",
+        "incomplete_reasons",
+        "release_eligible",
+        "scope",
+        "comparison",
+        "new_high_candidates",
+        "current_high_count",
+        "result"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "kind": {
           "enum": [
             "python_structure",
             "python_impact",
@@ -945,7 +1861,10 @@
             "quality_evidence",
             "findings_page",
             "relocation_review",
-            "doctor"
+            "doctor",
+            "candidate_verification",
+            "dependency_change_review",
+            "project_health_review"
           ]
         },
         "complete": {
@@ -1004,6 +1923,1229 @@
         "complete",
         "incomplete_reasons",
         "release_eligible"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "kind": {
+          "const": "artifact_antivirus_review"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "incomplete_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "release_eligible": {
+          "const": false
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "engine": {
+          "const": "ClamAV"
+        },
+        "scan_attempted": {
+          "type": "boolean"
+        },
+        "scanner_exit_code": {
+          "enum": [
+            0,
+            1,
+            2,
+            null
+          ]
+        },
+        "database_max_age_days_requested": {
+          "const": 3
+        },
+        "scope": {
+          "type": "string"
+        },
+        "result": {
+          "enum": [
+            "incomplete",
+            "fail",
+            "review"
+          ]
+        },
+        "scanned_files": {
+          "type": [
+            "null",
+            "integer"
+          ],
+          "minimum": 0
+        },
+        "infected_files": {
+          "type": [
+            "null",
+            "integer"
+          ],
+          "minimum": 0
+        },
+        "known_signatures": {
+          "type": [
+            "null",
+            "integer"
+          ],
+          "minimum": 0
+        },
+        "scan_completed_epoch": {
+          "type": [
+            "null",
+            "integer"
+          ],
+          "minimum": 0
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "complete",
+        "incomplete_reasons",
+        "release_eligible",
+        "sha256",
+        "size_bytes",
+        "engine",
+        "scan_attempted",
+        "scanner_exit_code",
+        "database_max_age_days_requested",
+        "scope",
+        "result",
+        "scanned_files",
+        "infected_files",
+        "known_signatures"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "kind": {
+          "const": "release_manifest"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "incomplete_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "release_eligible": {
+          "const": false
+        },
+        "artifacts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "size_bytes": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "path",
+              "sha256",
+              "size_bytes"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "scope": {
+          "type": "string"
+        },
+        "result": {
+          "enum": [
+            "review",
+            "fail",
+            "incomplete"
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "complete",
+        "incomplete_reasons",
+        "release_eligible",
+        "artifacts",
+        "scope",
+        "result"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "kind": {
+          "const": "release_verification"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "incomplete_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "release_eligible": {
+          "const": false
+        },
+        "manifest_matches": {
+          "type": "boolean"
+        },
+        "added": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "changed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "artifacts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "size_bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "checks": {
+                "type": "object",
+                "additionalProperties": {
+                  "enum": [
+                    "flagged",
+                    "incomplete",
+                    "observed",
+                    "missing"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "path",
+              "sha256",
+              "size_bytes",
+              "checks"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "evidence_provenance_verified": {
+          "const": false
+        },
+        "require_reputation": {
+          "type": "boolean"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "result": {
+          "enum": [
+            "review",
+            "fail",
+            "incomplete"
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "complete",
+        "incomplete_reasons",
+        "release_eligible",
+        "manifest_matches",
+        "added",
+        "missing",
+        "changed",
+        "artifacts",
+        "evidence_provenance_verified",
+        "require_reputation",
+        "scope",
+        "result"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "kind": {
+          "const": "authenticode_review"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "incomplete_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "release_eligible": {
+          "const": false
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "size_bytes": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "expected_signer_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "signer_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "windows_status": {
+          "type": "string"
+        },
+        "timestamp_present": {
+          "type": "boolean"
+        },
+        "checked_epoch": {
+          "type": [
+            "null",
+            "integer"
+          ],
+          "minimum": 0
+        },
+        "scope": {
+          "type": "string"
+        },
+        "result": {
+          "enum": [
+            "review",
+            "fail",
+            "incomplete"
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "complete",
+        "incomplete_reasons",
+        "release_eligible",
+        "sha256",
+        "size_bytes",
+        "expected_signer_sha256",
+        "signer_sha256",
+        "windows_status",
+        "timestamp_present",
+        "checked_epoch",
+        "scope",
+        "result"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "kind": {
+          "const": "scanner_vulnerability_review"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "incomplete_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "release_eligible": {
+          "const": false
+        },
+        "engine": {
+          "enum": [
+            "grype",
+            "trivy"
+          ]
+        },
+        "observed_results": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "advisory_id": {
+                "type": "string"
+              },
+              "severity": {
+                "enum": [
+                  "critical",
+                  "high",
+                  "medium",
+                  "low",
+                  "info",
+                  "unknown"
+                ]
+              },
+              "fixed_versions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "version",
+              "advisory_id",
+              "severity",
+              "fixed_versions"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "provenance_verified": {
+          "const": false
+        },
+        "scope": {
+          "type": "string"
+        },
+        "result": {
+          "enum": [
+            "review",
+            "fail",
+            "incomplete"
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "complete",
+        "incomplete_reasons",
+        "release_eligible",
+        "engine",
+        "observed_results",
+        "findings",
+        "provenance_verified",
+        "scope",
+        "result"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "kind": {
+          "const": "component_inventory_review"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "incomplete_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "release_eligible": {
+          "const": false
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "component_id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "package_type": {
+                "type": [
+                  "null",
+                  "string"
+                ]
+              },
+              "declared_licenses": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "component_id",
+              "name",
+              "version",
+              "package_type",
+              "declared_licenses"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "relationships": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "provenance_verified": {
+          "const": false
+        },
+        "scope": {
+          "type": "string"
+        },
+        "result": {
+          "enum": [
+            "review",
+            "fail",
+            "incomplete"
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "complete",
+        "incomplete_reasons",
+        "release_eligible",
+        "components",
+        "relationships",
+        "provenance_verified",
+        "scope",
+        "result"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "kind": {
+          "const": "dependency_change_review"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "incomplete_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "release_eligible": {
+          "const": false
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ecosystem": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "before": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "after": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "change": {
+                "enum": [
+                  "added",
+                  "removed",
+                  "versions_changed"
+                ]
+              }
+            },
+            "required": [
+              "ecosystem",
+              "name",
+              "before",
+              "after",
+              "change"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "change_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "scope": {
+          "type": "string"
+        },
+        "result": {
+          "enum": [
+            "review",
+            "fail",
+            "incomplete"
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "complete",
+        "incomplete_reasons",
+        "release_eligible",
+        "changes",
+        "change_count",
+        "scope",
+        "result"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "kind": {
+          "const": "project_health_review"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "incomplete_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "release_eligible": {
+          "const": false
+        },
+        "profile": {
+          "type": "string"
+        },
+        "files_scanned": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lines_scanned": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "findings_by_severity": {
+          "type": "object",
+          "properties": {
+            "critical": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "high": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "medium": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "low": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "info": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "critical",
+            "high",
+            "medium",
+            "low",
+            "info"
+          ],
+          "additionalProperties": false
+        },
+        "source_scan_complete": {
+          "type": "boolean"
+        },
+        "inventory_complete": {
+          "type": "boolean"
+        },
+        "declared_dependency_status": {
+          "enum": [
+            "not_observed",
+            "observed",
+            "incomplete"
+          ]
+        },
+        "declared_package_count": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "recommended_engines": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "required_checks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "scope": {
+          "type": "string"
+        },
+        "result": {
+          "enum": [
+            "review",
+            "fail",
+            "incomplete"
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "complete",
+        "incomplete_reasons",
+        "release_eligible",
+        "profile",
+        "files_scanned",
+        "lines_scanned",
+        "findings_by_severity",
+        "source_scan_complete",
+        "inventory_complete",
+        "declared_dependency_status",
+        "declared_package_count",
+        "recommended_engines",
+        "required_checks",
+        "scope",
+        "result"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "kind": {
+          "const": "defender_review"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "incomplete_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "release_eligible": {
+          "const": false
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "size_bytes": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "checked_epoch": {
+          "type": [
+            "null",
+            "integer"
+          ],
+          "minimum": 0
+        },
+        "scope": {
+          "type": "string"
+        },
+        "result": {
+          "enum": [
+            "review",
+            "fail",
+            "incomplete"
+          ]
+        },
+        "scan_exit_code": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "active_mode": {
+          "type": "boolean"
+        },
+        "signature_age_days": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "operator_confirmed_no_detection": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "complete",
+        "incomplete_reasons",
+        "release_eligible",
+        "sha256",
+        "size_bytes",
+        "checked_epoch",
+        "scope",
+        "result",
+        "scan_exit_code",
+        "active_mode",
+        "signature_age_days",
+        "operator_confirmed_no_detection"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "kind": {
+          "const": "osv_watch"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "incomplete_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "release_eligible": {
+          "const": false
+        },
+        "current": {
+          "type": "object",
+          "properties": {
+            "schema_version": {
+              "const": "1"
+            },
+            "kind": {
+              "const": "live_osv_review"
+            },
+            "complete": {
+              "type": "boolean"
+            },
+            "incomplete_reasons": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "release_eligible": {
+              "const": false
+            },
+            "service": {
+              "type": "string"
+            },
+            "scope": {
+              "type": "string"
+            },
+            "packages_observed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "packages_queried": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "matches": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "ecosystem": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "string"
+                  },
+                  "advisory_id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "ecosystem",
+                  "name",
+                  "version",
+                  "advisory_id"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "result": {
+              "enum": [
+                "incomplete",
+                "fail",
+                "review"
+              ]
+            },
+            "inventory_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "checked_epoch": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "schema_version",
+            "kind",
+            "complete",
+            "incomplete_reasons",
+            "release_eligible",
+            "service",
+            "scope",
+            "packages_observed",
+            "packages_queried",
+            "matches",
+            "result"
+          ],
+          "additionalProperties": false
+        },
+        "baseline_status": {
+          "enum": [
+            "not_supplied",
+            "incomplete",
+            "inventory_changed",
+            "comparable"
+          ]
+        },
+        "newly_reported": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ecosystem": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "advisory_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ecosystem",
+              "name",
+              "version",
+              "advisory_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "no_longer_reported": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ecosystem": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "advisory_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ecosystem",
+              "name",
+              "version",
+              "advisory_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "scope": {
+          "type": "string"
+        },
+        "result": {
+          "enum": [
+            "review",
+            "fail",
+            "incomplete"
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "complete",
+        "incomplete_reasons",
+        "release_eligible",
+        "current",
+        "baseline_status",
+        "newly_reported",
+        "no_longer_reported",
+        "scope",
+        "result"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "kind": {
+          "const": "literal_rule_pack_review"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "incomplete_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "release_eligible": {
+          "const": false
+        },
+        "pack_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "rules": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "files_scanned": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "matches_observed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "severity": {
+                "enum": [
+                  "critical",
+                  "high",
+                  "medium",
+                  "low",
+                  "info"
+                ]
+              },
+              "path": {
+                "type": "string"
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "id",
+              "severity",
+              "path",
+              "line"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "scope": {
+          "type": "string"
+        },
+        "result": {
+          "enum": [
+            "review",
+            "fail",
+            "incomplete"
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "complete",
+        "incomplete_reasons",
+        "release_eligible",
+        "pack_sha256",
+        "rules",
+        "files_scanned",
+        "matches_observed",
+        "findings",
+        "scope",
+        "result"
       ],
       "additionalProperties": false
     }

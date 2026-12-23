@@ -54,11 +54,11 @@ def build_server():
         return {"result": status, "reports": results}
 
     @server.tool(structured_output=True, annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False))
-    def plan_project(project: str = ".", profile: str = "generic") -> dict[str, Any]:
+    def plan_project(project: str = ".", profile: str = "generic", phase: str = "standard") -> dict[str, Any]:
         """Detect project stacks and suggest engines/checks; never runs tools."""
         from .planner import plan_project as plan
         try:
-            return plan(allowed_project(project), profile)
+            return plan(allowed_project(project), profile, phase)
         except (OSError, ValueError, TypeError, RecursionError, MemoryError):
             return {"inventory_complete":False,"error":"Project unavailable or denied."}
 
@@ -119,6 +119,34 @@ def build_server():
         try:
             return bounded_agent_result(dependencies(allowed_project(project)))
         except (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError, MemoryError):
+            return {"schema_version":"1","kind":"error","complete":False,"release_eligible":False,"incomplete_reasons":{"invalid_input":1}}
+
+    @server.tool(structured_output=True, annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False))
+    def verify_candidate_snapshots(before_project: str, after_project: str, project_id: str) -> dict[str, Any]:
+        """Compare two distinct approved local source snapshots; never applies patches, builds or releases."""
+        from .insights import verify_candidate, bounded_agent_result
+        try:
+            return bounded_agent_result(verify_candidate(allowed_project(before_project),allowed_project(after_project),project_id))
+        except (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError, MemoryError):
+            return {"schema_version":"1","kind":"error","complete":False,"release_eligible":False,"incomplete_reasons":{"invalid_input":1}}
+
+    @server.tool(structured_output=True, annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False))
+    def compare_dependency_snapshots(before_project: str, after_project: str) -> dict[str, Any]:
+        """Compare exact declared dependency versions in approved local snapshots; no network."""
+        from .evidence import dependency_changes
+        from .insights import bounded_agent_result
+        try:
+            return bounded_agent_result(dependency_changes(allowed_project(before_project),allowed_project(after_project)))
+        except (OSError,ValueError,TypeError,KeyError,AttributeError,RecursionError,MemoryError):
+            return {"schema_version":"1","kind":"error","complete":False,"release_eligible":False,"incomplete_reasons":{"invalid_input":1}}
+
+    @server.tool(structured_output=True, annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False))
+    def review_project_health(project: str = ".", profile: str = "generic") -> dict[str, Any]:
+        """Summarize observed source review, declared dependencies and recommended checks."""
+        from .insights import project_health
+        try:
+            return project_health(allowed_project(project),profile)
+        except (OSError,ValueError,TypeError,KeyError,AttributeError,RecursionError,MemoryError):
             return {"schema_version":"1","kind":"error","complete":False,"release_eligible":False,"incomplete_reasons":{"invalid_input":1}}
 
     return server

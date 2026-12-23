@@ -20,7 +20,7 @@ class MCPIntegration(unittest.TestCase):
                 async with ClientSession(read, write) as session:
                     await session.initialize()
                     available = await session.list_tools()
-                    self.assertEqual(set(x.name for x in available.tools), {"audit_project", "audit_projects", "list_rules", "plan_project", "review_compact", "review_changes", "analyze_structure", "impacted_files", "audit_page", "inventory_dependencies"})
+                    self.assertEqual(set(x.name for x in available.tools), {"audit_project", "audit_projects", "list_rules", "plan_project", "review_compact", "review_changes", "analyze_structure", "impacted_files", "audit_page", "inventory_dependencies", "verify_candidate_snapshots", "compare_dependency_snapshots", "review_project_health"})
                     catalog = await session.call_tool("list_rules", {})
                     self.assertGreaterEqual(len(catalog.structuredContent["rules"]), 25)
                     batch = await session.call_tool("audit_projects", {"projects": [".", "../"]})
@@ -46,6 +46,7 @@ class MCPIntegration(unittest.TestCase):
                         ("impacted_files",{"project":".","paths":["ok.py"]}),
                         ("audit_page",{"project":"."}),
                         ("inventory_dependencies",{"project":"."}),
+                        ("review_project_health",{"project":"."}),
                     ):
                         actual = await session.call_tool(name,arguments)
                         self.assertFalse(actual.isError)
@@ -53,6 +54,16 @@ class MCPIntegration(unittest.TestCase):
                         self.assertFalse(actual.structuredContent["release_eligible"])
                         denied = await session.call_tool(name,{**arguments,"project":"../"})
                         self.assertFalse(denied.structuredContent["complete"])
+                    candidate = await session.call_tool("verify_candidate_snapshots",{"before_project":"before","after_project":"after","project_id":"demo"})
+                    self.assertTrue(candidate.structuredContent["complete"])
+                    self.assertFalse(candidate.structuredContent["release_eligible"])
+                    dep = await session.call_tool("compare_dependency_snapshots",{"before_project":"before","after_project":"after"})
+                    self.assertTrue(dep.structuredContent["complete"])
+                    self.assertEqual(dep.structuredContent["changes"][0]["change"],"versions_changed")
+                    denied_dep = await session.call_tool("compare_dependency_snapshots",{"before_project":"../","after_project":"after"})
+                    self.assertFalse(denied_dep.structuredContent["complete"])
+                    denied_candidate = await session.call_tool("verify_candidate_snapshots",{"before_project":"../","after_project":"after","project_id":"demo"})
+                    self.assertFalse(denied_candidate.structuredContent["complete"])
                     denial = await session.call_tool("audit_project", {"project": "../"})
                     self.assertEqual(denial.structuredContent["result"], "incomplete")
 
@@ -60,4 +71,8 @@ class MCPIntegration(unittest.TestCase):
             root = Path(d)
             (root / "ok.py").write_text("x = 1", encoding="utf-8")
             (root / "requirements.txt").write_text("demo==1.2.3",encoding="utf-8")
+            for name in ("before","after"):
+                (root/name).mkdir()
+                (root/name/"ok.py").write_text("x = 1",encoding="utf-8")
+                (root/name/"requirements.txt").write_text("demo==1.0" if name=="before" else "demo==2.0",encoding="utf-8")
             asyncio.run(asyncio.wait_for(run(root), timeout=25))
