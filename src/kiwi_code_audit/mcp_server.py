@@ -53,6 +53,37 @@ def build_server():
         status = "incomplete" if any(x["result"] == "incomplete" for x in results) else ("fail" if any(x["result"] == "fail" for x in results) else "pass")
         return {"result": status, "reports": results}
 
+    @server.tool(structured_output=True, annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False))
+    def plan_project(project: str = ".", profile: str = "generic") -> dict[str, Any]:
+        """Detect project stacks and suggest engines/checks; never runs tools."""
+        from .planner import plan_project as plan
+        try:
+            return plan(allowed_project(project), profile)
+        except (OSError, ValueError, TypeError, RecursionError, MemoryError):
+            return {"inventory_complete":False,"error":"Project unavailable or denied."}
+
+    @server.tool(structured_output=True, annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False))
+    def review_compact(project: str = ".", max_groups: int = 12) -> dict[str, Any]:
+        """Return bounded prioritized repair tasks; no source excerpts or automatic fixes."""
+        from .workspace import review_project
+        try:
+            return review_project(allowed_project(project),max_groups=max_groups,
+                                  limits=Limits(max_files=1000,max_total_bytes=8*1024*1024,max_entries=10000,max_findings=250))
+        except (OSError, ValueError, TypeError, RecursionError, MemoryError):
+            return {"result":"incomplete","release_eligible":False,"error":"Project unavailable or denied."}
+
+    @server.tool(structured_output=True, annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False))
+    def review_changes(project: str, paths: list[str], max_groups: int = 12) -> dict[str, Any]:
+        """Review up to 200 existing canonical relative paths; cannot authorize a release."""
+        from .workspace import review_project
+        try:
+            if not paths or len(paths)>200:
+                raise ValueError("Selected file limit")
+            return review_project(allowed_project(project),changed_paths=paths,max_groups=max_groups,
+                                  limits=Limits(max_files=200,max_total_bytes=8*1024*1024,max_entries=1000,max_findings=250))
+        except (OSError, ValueError, TypeError, RecursionError, MemoryError):
+            return {"result":"incomplete","release_eligible":False,"error":"Project or selection unavailable or denied."}
+
     return server
 
 

@@ -9,7 +9,7 @@ from kiwi_code_audit.cli import main
 
 class SchemaTests(unittest.TestCase):
     def test_packaged_schemas_match_project(self):
-        for kind in ("report", "policy", "batch"):
+        for kind in ("report", "policy", "batch", "checks", "changes", "advisor"):
             with self.subTest(kind=kind):
                 out = io.StringIO()
                 with contextlib.redirect_stdout(out):

@@ -81,6 +81,8 @@ jobs:
           python-version: '3.11'
       - run: python -m pip install . "${{ matrix.package }}"
       - run: python tools/integration_probe.py "${{ matrix.engine }}"
+      - if: matrix.engine == 'ruff' || matrix.engine == 'bandit'
+        run: python tools/check_static_runner.py "${{ matrix.engine }}"
   eslint:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -110,6 +112,7 @@ jobs:
           GOBIN="$RUNNER_TEMP/kiwi-tools" go install github.com/zricethezav/gitleaks/v8@v8.24.3
           echo "$RUNNER_TEMP/kiwi-tools" >> "$GITHUB_PATH"
       - run: python tools/integration_probe.py gitleaks
+      - run: python tools/check_static_runner.py gitleaks
   clippy:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -136,3 +139,18 @@ jobs:
       - run: python -m pip install .
       - run: dotnet --list-sdks
       - run: python tools/integration_probe.py dotnet
+  reviewdog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install .
+      - run: |
+          GOBIN="$RUNNER_TEMP/kiwi-tools" go install github.com/reviewdog/reviewdog/cmd/reviewdog@v0.20.3
+          echo "$RUNNER_TEMP/kiwi-tools" >> "$GITHUB_PATH"
+      - run: python tools/check_reviewdog.py

@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kiwi compact AI review v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "scan_mode",
+    "audit_result",
+    "audit_complete",
+    "files_scanned",
+    "summary",
+    "total_groups",
+    "omitted_groups",
+    "tasks",
+    "review_only",
+    "guardrail"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "advisor-1"
+    },
+    "scan_mode": {
+      "enum": [
+        "full",
+        "changed"
+      ]
+    },
+    "audit_result": {
+      "enum": [
+        "pass",
+        "fail",
+        "incomplete"
+      ]
+    },
+    "audit_complete": {
+      "type": "boolean"
+    },
+    "files_scanned": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "summary": {
+      "type": "object"
+    },
+    "total_groups": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "omitted_groups": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "tasks": {
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rule",
+          "engine",
+          "severity",
+          "confidence",
+          "occurrences",
+          "locations",
+          "omitted_locations",
+          "review",
+          "suggested_action",
+          "verify"
+        ],
+        "properties": {
+          "rule": {
+            "type": "string"
+          },
+          "engine": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "info",
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ]
+          },
+          "confidence": {
+            "enum": [
+              "unknown",
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "occurrences": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "locations": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "line",
+                "fingerprint"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "fingerprint": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              }
+            }
+          },
+          "omitted_locations": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "review": {
+            "type": "string"
+          },
+          "suggested_action": {
+            "type": "string"
+          },
+          "verify": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "review_only": {
+      "const": true
+    },
+    "guardrail": {
+      "type": "string"
+    }
+  }
+}
