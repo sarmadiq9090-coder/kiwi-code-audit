@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "projects": [
+    {"name": "arrabha", "path": "arrabha", "policy": {"fail_on": "high"}},
+    {"name": "fastkiwi-hub", "path": "fastkiwi-hub", "policy": {"fail_on": "medium"}},
+    {"name": "remember-me", "path": "remember-me", "policy": {"fail_on": "high"}}
+  ]
+}

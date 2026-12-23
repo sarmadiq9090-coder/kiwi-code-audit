@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kiwi Code Audit v2 report",
+  "type": "object",
+  "required": ["schema_version","tool_version","complete","result"],
+  "properties": {
+    "schema_version":{"const":"2"},
+    "tool_version":{"type":"string"},
+    "complete":{"type":"boolean"},
+    "result":{"enum":["pass","fail","incomplete"]},
+    "error":{"type":"string"},
+    "policy_digest":{"$ref":"#/$defs/fingerprint"},
+    "comparison_scope":{"$ref":"#/$defs/fingerprint"},
+    "scope":{"type":"object"},
+    "incomplete_reasons":{"type":"object","additionalProperties":{"type":"integer","minimum":1}},
+    "summary":{"type":"object","required":["info","low","medium","high","critical"],"additionalProperties":{"type":"integer","minimum":0}},
+    "policy":{"type":"object"},
+    "findings":{"type":"array","maxItems":10000,"items":{"$ref":"#/$defs/finding"}},
+    "external_reports":{"type":"array","maxItems":10,"items":{"type":"object","required":["engine","complete","provenance_verified"],"properties":{"engine":{"type":"string"},"complete":{"type":"boolean"},"provenance_verified":{"const":false}}}},
+    "missing_engines":{"type":"array","items":{"type":"string"}},
+    "suppression_summary":{"type":"object","required":["applied","expired","unmatched"],"additionalProperties":{"type":"integer","minimum":0}},
+    "gate_findings":{"type":"integer","minimum":0},
+    "baseline":{"type":["object","null"]}
+  },
+  "if":{"required":["error"]},
+  "then":{"properties":{"complete":{"const":false},"result":{"const":"incomplete"}}},
+  "else":{"required":["scope","incomplete_reasons","findings","summary","policy","policy_digest","comparison_scope","external_reports","missing_engines","suppression_summary","gate_findings","baseline"]},
+  "$defs":{
+    "fingerprint":{"type":"string","pattern":"^[0-9a-f]{64}$"},
+    "finding":{
+      "type":"object","required":["id","severity","confidence","title","remediation","path","line","source","fingerprint","suppressed"],
+      "properties":{
+        "id":{"type":"string"},"severity":{"enum":["info","low","medium","high","critical"]},"confidence":{"enum":["unknown","low","medium","high"]},
+        "title":{"type":"string"},"remediation":{"type":"string"},"path":{"type":"string","maxLength":500},"line":{"type":"integer","minimum":1},
+        "source":{"type":"string"},"fingerprint":{"$ref":"#/$defs/fingerprint"},"suppressed":{"type":"boolean"}
+      }
+    }
+  }
+}

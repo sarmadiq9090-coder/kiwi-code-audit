@@ -1,0 +1,98 @@
+{
+  "schema_version": "2",
+  "tool_version": "0.2.1",
+  "complete": true,
+  "scope": {
+    "languages": {
+      "dockerfile": 1,
+      "python": 1,
+      "rust": 1
+    },
+    "files_scanned": 3,
+    "files_attempted": 3,
+    "bytes_read": 131,
+    "entries_seen": 3,
+    "lines_scanned": 4,
+    "dependency_manifests_seen": 0,
+    "excluded_directory_names": [
+      ".git",
+      ".hg",
+      ".idea",
+      ".mypy_cache",
+      ".pytest_cache",
+      ".svn",
+      ".venv",
+      "__pycache__",
+      "bin",
+      "build",
+      "coverage",
+      "dist",
+      "node_modules",
+      "obj",
+      "target",
+      "venv"
+    ],
+    "skipped": {},
+    "limits": {
+      "max_files": 3000,
+      "max_file_bytes": 524288,
+      "max_total_bytes": 25165824,
+      "max_entries": 30000,
+      "max_findings": 1500
+    }
+  },
+  "incomplete_reasons": {},
+  "findings": [
+    {
+      "id": "KCA102",
+      "severity": "high",
+      "confidence": "high",
+      "title": "Python subprocess with shell=True",
+      "remediation": "Prefer an explicit argument list and shell=False; validate untrusted arguments.",
+      "path": "config.py",
+      "line": 2,
+      "source": "kiwi",
+      "fingerprint": "0db5f6335438d0c7a71ee3a48dc005705028ad754a17efbde5629c039e3843cb",
+      "suppressed": false
+    },
+    {
+      "id": "KCA801",
+      "severity": "low",
+      "confidence": "medium",
+      "title": "Docker base image lacks digest pin",
+      "remediation": "Pin the reviewed base image digest when reproducibility and supply-chain policy require it.",
+      "path": "Dockerfile",
+      "line": 1,
+      "source": "kiwi",
+      "fingerprint": "e7c9d4feddd5c217724d20e184a8dd04c9da468fbd13961ca9a346c7f74c7b46",
+      "suppressed": false
+    }
+  ],
+  "external_reports": [],
+  "missing_engines": [],
+  "suppression_summary": {
+    "applied": 0,
+    "expired": 0,
+    "unmatched": 0
+  },
+  "policy": {
+    "version": 1,
+    "project_id": "example",
+    "fail_on": "high",
+    "gate": "all",
+    "max_findings_at_or_above": 0,
+    "required_engines": []
+  },
+  "policy_digest": "02e2b1729ea81298484029252339bed9a7c988a5a26e6614779e94c31befb895",
+  "comparison_scope": "c4e156d95baf354812e0455b453d163ee4737b778c973082eae13c935117845f",
+  "baseline": null,
+  "summary": {
+    "info": 0,
+    "low": 1,
+    "medium": 0,
+    "high": 1,
+    "critical": 0
+  },
+  "gate_findings": 1,
+  "result": "fail"
+}

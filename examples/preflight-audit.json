@@ -1,0 +1,218 @@
+{
+  "schema_version": "2",
+  "tool_version": "0.2.1",
+  "complete": true,
+  "scope": {
+    "languages": {
+      "config": 11,
+      "python": 17,
+      "workflow": 2
+    },
+    "files_scanned": 30,
+    "files_attempted": 30,
+    "bytes_read": 162113,
+    "entries_seen": 35,
+    "lines_scanned": 3562,
+    "dependency_manifests_seen": 0,
+    "excluded_directory_names": [
+      ".git",
+      ".hg",
+      ".idea",
+      ".mypy_cache",
+      ".pytest_cache",
+      ".svn",
+      ".venv",
+      "__pycache__",
+      "bin",
+      "build",
+      "coverage",
+      "dist",
+      "node_modules",
+      "obj",
+      "target",
+      "venv"
+    ],
+    "skipped": {},
+    "limits": {
+      "max_files": 3000,
+      "max_file_bytes": 524288,
+      "max_total_bytes": 25165824,
+      "max_entries": 30000,
+      "max_findings": 1500
+    }
+  },
+  "incomplete_reasons": {},
+  "findings": [
+    {
+      "id": "KCA110",
+      "severity": "low",
+      "confidence": "medium",
+      "title": "Complex Python function",
+      "remediation": "Review decomposition and add tests for important branches; complexity is an estimate.",
+      "path": "gh_release_batch.py",
+      "line": 45,
+      "source": "kiwi",
+      "fingerprint": "9d0060ce6bf7ac99a7077d681b7e9271e77b6cff5ecec155b21c51753485b5cd",
+      "suppressed": false
+    },
+    {
+      "id": "KCA110",
+      "severity": "low",
+      "confidence": "medium",
+      "title": "Complex Python function",
+      "remediation": "Review decomposition and add tests for important branches; complexity is an estimate.",
+      "path": "gh_release_batch.py",
+      "line": 111,
+      "source": "kiwi",
+      "fingerprint": "b3f39ecba148a312d715b4258a82d6132dae5768fbf95141cbc55c8e279f3649",
+      "suppressed": false
+    },
+    {
+      "id": "KCA110",
+      "severity": "low",
+      "confidence": "medium",
+      "title": "Complex Python function",
+      "remediation": "Review decomposition and add tests for important branches; complexity is an estimate.",
+      "path": "gh_release_compare.py",
+      "line": 16,
+      "source": "kiwi",
+      "fingerprint": "1827a4e48796f039c08c8b43558fc06fcad2f974ee32a0a2b4b84796aa2ddc10",
+      "suppressed": false
+    },
+    {
+      "id": "KCA110",
+      "severity": "low",
+      "confidence": "medium",
+      "title": "Complex Python function",
+      "remediation": "Review decomposition and add tests for important branches; complexity is an estimate.",
+      "path": "gh_release_compare.py",
+      "line": 42,
+      "source": "kiwi",
+      "fingerprint": "ed80f6b8e16131fc9205b226dbb3b5f65db4d6baa929577841910f2a6665e325",
+      "suppressed": false
+    },
+    {
+      "id": "KCA110",
+      "severity": "low",
+      "confidence": "medium",
+      "title": "Complex Python function",
+      "remediation": "Review decomposition and add tests for important branches; complexity is an estimate.",
+      "path": "gh_release_preflight.py",
+      "line": 113,
+      "source": "kiwi",
+      "fingerprint": "98a5bfa77b9d7ee6ac569ff556a3d476dfb8f2be64e4209334a9bad8a287224d",
+      "suppressed": false
+    },
+    {
+      "id": "KCA110",
+      "severity": "low",
+      "confidence": "medium",
+      "title": "Complex Python function",
+      "remediation": "Review decomposition and add tests for important branches; complexity is an estimate.",
+      "path": "gh_release_preflight.py",
+      "line": 188,
+      "source": "kiwi",
+      "fingerprint": "9e5fe6b5a1b8afd184215491d8161c03da4d1a258b39f43e7d85f80fada8dc0b",
+      "suppressed": false
+    },
+    {
+      "id": "KCA110",
+      "severity": "low",
+      "confidence": "medium",
+      "title": "Complex Python function",
+      "remediation": "Review decomposition and add tests for important branches; complexity is an estimate.",
+      "path": "gh_release_preflight.py",
+      "line": 224,
+      "source": "kiwi",
+      "fingerprint": "616de8f7f0303dab99c6375c328092bde0ddbe2e80b369ed50235dac1923a047",
+      "suppressed": false
+    },
+    {
+      "id": "KCA110",
+      "severity": "low",
+      "confidence": "medium",
+      "title": "Complex Python function",
+      "remediation": "Review decomposition and add tests for important branches; complexity is an estimate.",
+      "path": "gh_release_preflight.py",
+      "line": 286,
+      "source": "kiwi",
+      "fingerprint": "a707288cd2ecdbaab3abd11c0316218b9de7b9199fbffbaca0587329be1ffc0a",
+      "suppressed": false
+    },
+    {
+      "id": "KCA110",
+      "severity": "low",
+      "confidence": "medium",
+      "title": "Complex Python function",
+      "remediation": "Review decomposition and add tests for important branches; complexity is an estimate.",
+      "path": "gh_release_preflight.py",
+      "line": 500,
+      "source": "kiwi",
+      "fingerprint": "d80029e6b17c07f6b6fceb555f70d9c57cc90e7c2f82a5d824a6650a74fa4ba7",
+      "suppressed": false
+    },
+    {
+      "id": "KCA110",
+      "severity": "low",
+      "confidence": "medium",
+      "title": "Complex Python function",
+      "remediation": "Review decomposition and add tests for important branches; complexity is an estimate.",
+      "path": "gh_release_watch.py",
+      "line": 15,
+      "source": "kiwi",
+      "fingerprint": "b5a753b42b386c9ace964c8b4e40156079dff66a48a561937d60049315ff9aa5",
+      "suppressed": false
+    },
+    {
+      "id": "KCA110",
+      "severity": "low",
+      "confidence": "medium",
+      "title": "Complex Python function",
+      "remediation": "Review decomposition and add tests for important branches; complexity is an estimate.",
+      "path": "tools/check_package.py",
+      "line": 50,
+      "source": "kiwi",
+      "fingerprint": "e2f03f2692ccd3aaa7479ae453ef701f37a45bc745436c7b0508b2fcf216b2a5",
+      "suppressed": false
+    },
+    {
+      "id": "KCA110",
+      "severity": "low",
+      "confidence": "medium",
+      "title": "Complex Python function",
+      "remediation": "Review decomposition and add tests for important branches; complexity is an estimate.",
+      "path": "tools/verify_release_request.py",
+      "line": 69,
+      "source": "kiwi",
+      "fingerprint": "fb5f9cafd102369b956a801a735dfbf33d7a48950a742e341361821af39ea1b0",
+      "suppressed": false
+    }
+  ],
+  "external_reports": [],
+  "missing_engines": [],
+  "suppression_summary": {
+    "applied": 0,
+    "expired": 0,
+    "unmatched": 0
+  },
+  "policy": {
+    "version": 1,
+    "project_id": "gh-release-preflight",
+    "fail_on": "high",
+    "gate": "all",
+    "max_findings_at_or_above": 0,
+    "required_engines": []
+  },
+  "policy_digest": "7e97479287c3cb19ccc83e004620a1a71b20c3abc8d61acf6530623b2a173ba1",
+  "comparison_scope": "959f469b7c673df1d41cae05bf8714e3978a48fd9b426ac58120bee271b42eb2",
+  "baseline": null,
+  "summary": {
+    "info": 0,
+    "low": 12,
+    "medium": 0,
+    "high": 0,
+    "critical": 0
+  },
+  "gate_findings": 0,
+  "result": "pass"
+}

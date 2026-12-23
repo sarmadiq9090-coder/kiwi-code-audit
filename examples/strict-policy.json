@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "project_id": "my-project",
+  "fail_on": "medium",
+  "gate": "all",
+  "max_findings_at_or_above": 0,
+  "required_engines": [],
+  "suppressions": []
+}

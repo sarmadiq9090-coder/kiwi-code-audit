@@ -1,0 +1,99 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Kiwi Code Audit",
+          "version": "0.2.1",
+          "rules": [
+            {
+              "id": "KCA102",
+              "shortDescription": {
+                "text": "Python subprocess with shell=True"
+              },
+              "help": {
+                "text": "Prefer an explicit argument list and shell=False; validate untrusted arguments."
+              }
+            },
+            {
+              "id": "KCA801",
+              "shortDescription": {
+                "text": "Docker base image lacks digest pin"
+              },
+              "help": {
+                "text": "Pin the reviewed base image digest when reproducibility and supply-chain policy require it."
+              }
+            }
+          ]
+        }
+      },
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "properties": {
+        "kiwiResult": "fail",
+        "incompleteReasons": {}
+      },
+      "results": [
+        {
+          "ruleId": "KCA102",
+          "level": "error",
+          "message": {
+            "text": "Python subprocess with shell=True"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "config.py"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "kiwiExactLocation/v1": "0db5f6335438d0c7a71ee3a48dc005705028ad754a17efbde5629c039e3843cb"
+          },
+          "properties": {
+            "kiwiConfidence": "high",
+            "kiwiSeverity": "high",
+            "kiwiSource": "kiwi"
+          }
+        },
+        {
+          "ruleId": "KCA801",
+          "level": "note",
+          "message": {
+            "text": "Docker base image lacks digest pin"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Dockerfile"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "kiwiExactLocation/v1": "e7c9d4feddd5c217724d20e184a8dd04c9da468fbd13961ca9a346c7f74c7b46"
+          },
+          "properties": {
+            "kiwiConfidence": "medium",
+            "kiwiSeverity": "low",
+            "kiwiSource": "kiwi"
+          }
+        }
+      ]
+    }
+  ]
+}
