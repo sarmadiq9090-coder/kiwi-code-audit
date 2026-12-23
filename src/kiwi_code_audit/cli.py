@@ -9,7 +9,7 @@ from importlib.resources import files
 from . import __version__
 from .adapters import ENGINES, load_external, read_json
 from .policy import apply_policy, load_policy
-from .render import render_html, render_sarif, render_text, render_rdjson
+from .render import render_html, render_sarif, render_text, render_rdjson, render_gitlab
 from .rules import RULES
 from .scanner import Limits, SEVERITIES, scan_project
 
@@ -22,11 +22,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Kiwi Code Audit: bounded, read-only source review.")
     parser.add_argument("root", nargs="?", default=".")
     parser.add_argument("--version", action="version", version=__version__)
-    parser.add_argument("--format", choices=("text","json","html","sarif","rdjson"), default="text")
+    parser.add_argument("--format", choices=("text","json","html","sarif","rdjson","gitlab"), default="text")
     parser.add_argument("--output", type=Path, help="Create a new report file; never overwrite")
     catalog_args = parser.add_mutually_exclusive_group()
     catalog_args.add_argument("--list-rules", action="store_true")
-    catalog_args.add_argument("--schema", choices=("report", "policy", "batch", "checks", "changes", "advisor"),
+    catalog_args.add_argument("--schema", choices=("report", "policy", "batch", "checks", "changes", "advisor", "insights"),
                               help="Print a packaged JSON schema (batch means manifest)")
     parser.add_argument("--policy", type=Path)
     parser.add_argument("--project-id")
@@ -98,6 +98,8 @@ def format_report(report: dict, kind: str) -> str:
         return json.dumps(render_sarif(report), ensure_ascii=True, indent=2)
     if kind == "rdjson":
         return json.dumps(render_rdjson(report),ensure_ascii=True,indent=2)
+    if kind == "gitlab":
+        return json.dumps(render_gitlab(report),ensure_ascii=True,indent=2)
     if kind == "json":
         return json.dumps(report, ensure_ascii=True, indent=2)
     return render_text(report)

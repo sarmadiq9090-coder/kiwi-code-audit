@@ -28,3 +28,27 @@
 - Add reviewed dependency and license inventory adapters, coverage ingestion and source-change detection.
 - Performance benchmarks on large Rust/.NET/TypeScript repositories; false-positive triage with labeled fixtures and rule profiles.
 - Run hosted CI on Linux, Windows and macOS; SBOM, signed provenance and publish after review.
+
+## 0.4.0.dev0 candidate implemented locally
+
+- Bounded static Python import graph, cycle and reverse-impact analysis.
+- Four dependency declaration formats, incomplete CycloneDX component inventory,
+  explicit test and coverage evidence, GitLab Code Quality and diagnostic doctor.
+- Four read-only MCP tools, bounded paginated findings and advisory line-move hints.
+- Seven additional rules and three product profiles.
+
+Still open: authenticated evidence, real installed dependency/relationship and
+license inventory, offline/live advisory databases with version matching,
+deep cross-language semantic/data-flow engines, safe proposed patch verification,
+incremental caching, fuzz/mutation campaign, larger labeled precision benchmarks,
+central portfolio rollout, real device tests, IDE integrations, PyPI publishing,
+signed attestations and full candidate hosted CI. No claims of completion here.
+
+## 0.4.0rc1 candidate
+
+Local OSV record matching (exact version and supported SemVer timelines) and
+limited npm declared-license policy are implemented, with fail-closed results
+and budget tests. Nested JUnit aggregate validation and seeded graph/interval
+probes are included. Full ecosystem range resolution, authenticated/up-to-date
+OSV databases, installed-license verification and exhaustive fuzz/mutation
+testing remain future work. Hosted CI for this candidate is required.

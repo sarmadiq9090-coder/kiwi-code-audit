@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kiwi-code-audit"
-version = "0.3.0"
+version = "0.4.0rc1"
 description = "Read-only, bounded code audit reports for developers, CI and coding agents"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -20,6 +20,7 @@ mcp = ["mcp>=1.29,<2"]
 kiwi-code-audit = "kiwi_code_audit.cli:main"
 kiwi-code-audit-mcp = "kiwi_code_audit.mcp_server:main"
 kiwi-code-audit-batch = "kiwi_code_audit.batch:main"
+kiwi-code-audit-insights = "kiwi_code_audit.insights_cli:main"
 kiwi-code-audit-workspace = "kiwi_code_audit.workspace:main"
 
 [tool.setuptools.packages.find]

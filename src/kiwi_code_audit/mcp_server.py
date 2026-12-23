@@ -84,6 +84,43 @@ def build_server():
         except (OSError, ValueError, TypeError, RecursionError, MemoryError):
             return {"result":"incomplete","release_eligible":False,"error":"Project or selection unavailable or denied."}
 
+    @server.tool(structured_output=True, annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False))
+    def analyze_structure(project: str = ".") -> dict[str, Any]:
+        """Inspect bounded static Python module relationships; never executes target code."""
+        from .insights import structure, bounded_agent_result
+        try:
+            return bounded_agent_result(structure(allowed_project(project)))
+        except (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError, MemoryError):
+            return {"schema_version":"1","kind":"error","complete":False,"release_eligible":False,"incomplete_reasons":{"invalid_input":1}}
+
+    @server.tool(structured_output=True, annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False))
+    def impacted_files(project: str, paths: list[str]) -> dict[str, Any]:
+        """Find observed reverse Python imports; never authorizes skipping tests."""
+        from .insights import impact, bounded_agent_result
+        try:
+            return bounded_agent_result(impact(allowed_project(project),paths))
+        except (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError, MemoryError):
+            return {"schema_version":"1","kind":"error","complete":False,"release_eligible":False,"incomplete_reasons":{"invalid_input":1}}
+
+    @server.tool(structured_output=True, annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False))
+    def audit_page(project: str = ".", offset: int = 0, limit: int = 25, max_bytes: int = 16000, expected_snapshot: str | None = None, severity: str | None = None) -> dict[str, Any]:
+        """Return a byte-bounded page of fixed finding facts; subsequent pages require the prior snapshot."""
+        from .insights import findings_page
+        try:
+            return findings_page(allowed_project(project),offset,limit,max_bytes,expected_snapshot,severity)
+        except (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError, MemoryError):
+            return {"schema_version":"1","kind":"error","complete":False,"release_eligible":False,"incomplete_reasons":{"invalid_input":1}}
+
+    @server.tool(structured_output=True, annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False))
+    def inventory_dependencies(project: str = ".") -> dict[str, Any]:
+        """Return bounded declared dependency identities; no network or vulnerability lookup."""
+        from .evidence import dependencies
+        from .insights import bounded_agent_result
+        try:
+            return bounded_agent_result(dependencies(allowed_project(project)))
+        except (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError, MemoryError):
+            return {"schema_version":"1","kind":"error","complete":False,"release_eligible":False,"incomplete_reasons":{"invalid_input":1}}
+
     return server
 
 

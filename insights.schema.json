@@ -1,0 +1,1011 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kiwi advisory insights v1",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "kind": {
+          "const": "python_structure"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "incomplete_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "release_eligible": {
+          "const": false
+        },
+        "scope": {
+          "type": "string"
+        },
+        "languages": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "metrics": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "functions": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "classes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "branch_nodes": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "path",
+              "functions",
+              "classes",
+              "branch_nodes"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "cycles": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "unresolved_import_statements": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dynamic_import_candidates": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "complete",
+        "incomplete_reasons",
+        "release_eligible",
+        "scope",
+        "languages",
+        "files",
+        "metrics",
+        "edges",
+        "cycles",
+        "unresolved_import_statements",
+        "dynamic_import_candidates"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "kind": {
+          "const": "python_impact"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "incomplete_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "release_eligible": {
+          "const": false
+        },
+        "changed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "impacted": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "scope": {
+          "type": "string"
+        },
+        "dynamic_import_candidates": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unresolved_import_statements": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "complete",
+        "incomplete_reasons",
+        "release_eligible",
+        "changed",
+        "impacted",
+        "scope",
+        "dynamic_import_candidates",
+        "unresolved_import_statements"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "kind": {
+          "const": "dependency_inventory"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "incomplete_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "release_eligible": {
+          "const": false
+        },
+        "provenance": {
+          "type": "string"
+        },
+        "advisories_checked": {
+          "const": false
+        },
+        "licenses_checked": {
+          "const": false
+        },
+        "manifest_paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "packages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ecosystem": {
+                "enum": [
+                  "pypi",
+                  "npm",
+                  "cargo",
+                  "nuget"
+                ]
+              },
+              "name": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "manifest": {
+                "type": "string"
+              },
+              "declared_license": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "ecosystem",
+              "name",
+              "version",
+              "manifest",
+              "declared_license"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "complete",
+        "incomplete_reasons",
+        "release_eligible",
+        "provenance",
+        "advisories_checked",
+        "licenses_checked",
+        "manifest_paths",
+        "packages"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "kind": {
+          "const": "quality_evidence"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "incomplete_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "release_eligible": {
+          "const": false
+        },
+        "provenance": {
+          "type": "string"
+        },
+        "tests": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "tests": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "failures": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "errors": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "skipped": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "tests",
+                "failures",
+                "errors",
+                "skipped"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "coverage": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "lines_covered": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "lines_valid": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "line_percent": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "lines_covered",
+                "lines_valid",
+                "line_percent"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "minimum_line_percent": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "result": {
+          "enum": [
+            "incomplete",
+            "fail",
+            "review"
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "complete",
+        "incomplete_reasons",
+        "release_eligible",
+        "provenance",
+        "tests",
+        "coverage",
+        "minimum_line_percent",
+        "result"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "kind": {
+          "const": "findings_page"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "incomplete_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "release_eligible": {
+          "const": false
+        },
+        "snapshot": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              },
+              "severity": {
+                "enum": [
+                  "critical",
+                  "high",
+                  "medium",
+                  "low",
+                  "info"
+                ]
+              },
+              "confidence": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "fingerprint": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "suppressed": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "source",
+              "severity",
+              "confidence",
+              "path",
+              "line",
+              "fingerprint",
+              "suppressed"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "next_offset": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "severity": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "complete",
+        "incomplete_reasons",
+        "release_eligible",
+        "snapshot",
+        "total",
+        "offset",
+        "items",
+        "next_offset",
+        "severity"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "kind": {
+          "const": "relocation_review"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "incomplete_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "release_eligible": {
+          "const": false
+        },
+        "exact_comparison": {
+          "type": "object",
+          "properties": {
+            "new": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "resolved": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "unchanged": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "worsened": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "improved": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "identity": {
+              "const": "exact-location-v1"
+            },
+            "provenance_verified": {
+              "const": false
+            }
+          },
+          "required": [
+            "new",
+            "resolved",
+            "unchanged",
+            "worsened",
+            "improved",
+            "identity",
+            "provenance_verified"
+          ],
+          "additionalProperties": false
+        },
+        "possible_line_moves": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "before": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "after": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "before",
+              "after"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "guardrail": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "complete",
+        "incomplete_reasons",
+        "release_eligible",
+        "exact_comparison",
+        "possible_line_moves",
+        "guardrail"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "kind": {
+          "const": "doctor"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "incomplete_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "release_eligible": {
+          "const": false
+        },
+        "version": {
+          "type": "string"
+        },
+        "python_version": {
+          "type": "string"
+        },
+        "mcp_available": {
+          "type": "boolean"
+        },
+        "cargo_lock_parser_available": {
+          "type": "boolean"
+        },
+        "commands_available": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "scope": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "complete",
+        "incomplete_reasons",
+        "release_eligible",
+        "version",
+        "python_version",
+        "mcp_available",
+        "cargo_lock_parser_available",
+        "commands_available",
+        "scope"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "kind": {
+          "const": "findings_page"
+        },
+        "complete": {
+          "const": false
+        },
+        "incomplete_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "release_eligible": {
+          "const": false
+        },
+        "snapshot": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "items": {
+          "const": []
+        },
+        "next_offset": {
+          "const": null
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "complete",
+        "incomplete_reasons",
+        "release_eligible",
+        "snapshot",
+        "items",
+        "next_offset"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "kind": {
+          "const": "local_osv_review"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "incomplete_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "release_eligible": {
+          "const": false
+        },
+        "scope": {
+          "type": "string"
+        },
+        "records_seen": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "packages_seen": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "matches": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "advisory_id": {
+                "type": "string"
+              },
+              "ecosystem": {
+                "enum": [
+                  "pypi",
+                  "npm",
+                  "cargo",
+                  "nuget"
+                ]
+              },
+              "name": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "manifest": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "advisory_id",
+              "ecosystem",
+              "name",
+              "version",
+              "manifest"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "result": {
+          "enum": [
+            "incomplete",
+            "fail",
+            "review"
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "complete",
+        "incomplete_reasons",
+        "release_eligible",
+        "scope",
+        "records_seen",
+        "packages_seen",
+        "matches",
+        "result"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "kind": {
+          "const": "declared_license_review"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "incomplete_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "release_eligible": {
+          "const": false
+        },
+        "scope": {
+          "type": "string"
+        },
+        "allowed_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "packages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ecosystem": {
+                "enum": [
+                  "pypi",
+                  "npm",
+                  "cargo",
+                  "nuget"
+                ]
+              },
+              "name": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "manifest": {
+                "type": "string"
+              },
+              "declared_license": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "policy_status": {
+                "enum": [
+                  "unknown",
+                  "allowed",
+                  "not_allowed"
+                ]
+              }
+            },
+            "required": [
+              "ecosystem",
+              "name",
+              "version",
+              "manifest",
+              "declared_license",
+              "policy_status"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "result": {
+          "enum": [
+            "incomplete",
+            "fail",
+            "review"
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "complete",
+        "incomplete_reasons",
+        "release_eligible",
+        "scope",
+        "allowed_ids",
+        "packages",
+        "result"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "kind": {
+          "enum": [
+            "python_structure",
+            "python_impact",
+            "dependency_inventory",
+            "quality_evidence",
+            "findings_page",
+            "relocation_review",
+            "doctor"
+          ]
+        },
+        "complete": {
+          "const": false
+        },
+        "incomplete_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "release_eligible": {
+          "const": false
+        },
+        "detail": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "complete",
+        "incomplete_reasons",
+        "release_eligible",
+        "detail"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "kind": {
+          "const": "error"
+        },
+        "complete": {
+          "const": false
+        },
+        "incomplete_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "release_eligible": {
+          "const": false
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "complete",
+        "incomplete_reasons",
+        "release_eligible"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

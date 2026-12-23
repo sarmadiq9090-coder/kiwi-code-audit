@@ -1,8 +1,8 @@
-# Kiwi Code Audit 0.3.0
+# Kiwi Code Audit 0.4.0 development candidate
 
 **A bounded, read-only code review and quality-gate orchestrator for developers, CI pipelines, and AI coding agents.**
 
-Kiwi Code Audit is a component of the proposed FastKiwi DevTools collection. It provides 28 independently implemented review rules, a common report format, explicit policy gates, regression comparisons, ten external import formats, offline dashboards, and a restricted optional MCP server. The core requires Python 3.10+ and has no runtime dependencies.
+Kiwi Code Audit is a component of the proposed FastKiwi DevTools collection. It provides 35 independently implemented review rules, a common report format, explicit policy gates, regression comparisons, ten external import formats, offline dashboards, and a restricted optional MCP server. The core requires Python 3.10+ and has no runtime dependencies.
 
 > **Status:** development release. A passing policy is not evidence that a repository has no vulnerabilities. Built-in lexical checks have limited semantic accuracy. External reports are imported, not independently authenticated or executed.
 
@@ -15,10 +15,12 @@ kiwi-code-audit --version
 ```
 From the bundled wheel:
 ```sh
-python -m pip install kiwi_code_audit-0.3.0-py3-none-any.whl
+python -m pip install kiwi_code_audit-0.4.0rc1-py3-none-any.whl
 ```
 
 ## Workspace and AI-agent integration
+
+**0.4.0rc1 (release candidate, not published):** static Python dependency graph and reverse-impact review, four declared dependency formats, a declaration-only CycloneDX SBOM, explicit JUnit/Cobertura/LCOV evidence, model-friendly bounded finding pages, GitLab Code Quality export, doctor and advisory line-move hints. Seven additional local rules and three profiles. The candidate also supports explicitly selected local OSV records with exact/SemVer matching, and a limited declared-license allowlist review. See [INSIGHTS.md](INSIGHTS.md). These are advisory capabilities; they never replace build, security or release gates.
 
 Version 0.3.0 adds stack discovery, compact repair tasks, changed-file review, opt-in static analyzer execution on bounded source copies, product-specific release gates and an offline portfolio dashboard. The CLI also exports Reviewdog RDJSON. See [WORKSPACE.md](WORKSPACE.md) for usage, mandatory safety boundaries, and example manifests.
 
@@ -63,7 +65,7 @@ Policy files use strict JSON with duplicate keys rejected. Supported fields:
 - `suppressions`: exact fingerprint, nonempty reason, owner and ISO expiry date. Suppressions expire automatically and are visible in the report. Fingerprints are location-based, not source hashes; review suppressions after edits. Suppression owner/reason are not copied to output.
 - Explicit CLI overrides can change the policy, so keep CI policy and arguments under review.
 
-Schemas: `policy.schema.json`, `report.schema.json`, `batch.schema.json` (manifest), `checks.schema.json`, `changes.schema.json`, and `advisor.schema.json`. All six are packaged in the wheel and available offline using `--schema`. The v2 report schema is not baseline-compatible with v0.1 reports.
+Schemas: `policy.schema.json`, `report.schema.json`, `batch.schema.json` (manifest), `checks.schema.json`, `changes.schema.json`, and `advisor.schema.json`. The new `insights.schema.json` describes advisory insights. All seven are packaged in the wheel and available offline using `--schema`. The v2 report schema is not baseline-compatible with v0.1 reports.
 
 ## External analyzer adapters
 
@@ -118,7 +120,7 @@ Configure a local client:
 }
 ```
 
-Use the virtual environment's Windows interpreter path on Windows. The local stdio server exposes six tools: `audit_project`, `audit_projects` (up to five), `list_rules`, `plan_project`, `review_compact` and `review_changes`. Projects must be explicit relative directories below the configured root. Traversal, symlinks and junctions in project path components are denied. MCP uses smaller response/scan budgets and cannot import arbitrary report files, write files or override suppression/baseline policies.
+Use the virtual environment's Windows interpreter path on Windows. The local stdio server exposes ten tools: `audit_project`, `audit_projects` (up to five), `list_rules`, `plan_project`, `review_compact`, `review_changes`, `analyze_structure`, `impacted_files`, `audit_page`, and `inventory_dependencies`. Projects must be explicit relative directories below the configured root. Traversal, symlinks and junctions in project path components are denied. MCP uses smaller response/scan budgets and cannot import arbitrary report files, write files or override suppression/baseline policies.
 
 ## Real-project calibration and testing
 

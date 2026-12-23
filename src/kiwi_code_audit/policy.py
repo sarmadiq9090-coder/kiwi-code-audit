@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 from . import __version__
 from .adapters import ENGINES, read_json
-from .scanner import SEVERITIES
+from .rules import SEVERITIES
 from .paths import normalize_path
 
 HEX = re.compile(r"^[0-9a-f]{64}$")

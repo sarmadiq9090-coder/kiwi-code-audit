@@ -20,7 +20,7 @@ class MCPIntegration(unittest.TestCase):
                 async with ClientSession(read, write) as session:
                     await session.initialize()
                     available = await session.list_tools()
-                    self.assertEqual(set(x.name for x in available.tools), {"audit_project", "audit_projects", "list_rules", "plan_project", "review_compact", "review_changes"})
+                    self.assertEqual(set(x.name for x in available.tools), {"audit_project", "audit_projects", "list_rules", "plan_project", "review_compact", "review_changes", "analyze_structure", "impacted_files", "audit_page", "inventory_dependencies"})
                     catalog = await session.call_tool("list_rules", {})
                     self.assertGreaterEqual(len(catalog.structuredContent["rules"]), 25)
                     batch = await session.call_tool("audit_projects", {"projects": [".", "../"]})
@@ -41,10 +41,23 @@ class MCPIntegration(unittest.TestCase):
                     self.assertFalse(changes.structuredContent["release_eligible"])
                     denied_changes = await session.call_tool("review_changes", {"project":".","paths":["../secret.py"]})
                     self.assertEqual(denied_changes.structuredContent["result"],"incomplete")
+                    for name,arguments in (
+                        ("analyze_structure",{"project":"."}),
+                        ("impacted_files",{"project":".","paths":["ok.py"]}),
+                        ("audit_page",{"project":"."}),
+                        ("inventory_dependencies",{"project":"."}),
+                    ):
+                        actual = await session.call_tool(name,arguments)
+                        self.assertFalse(actual.isError)
+                        self.assertTrue(actual.structuredContent["complete"])
+                        self.assertFalse(actual.structuredContent["release_eligible"])
+                        denied = await session.call_tool(name,{**arguments,"project":"../"})
+                        self.assertFalse(denied.structuredContent["complete"])
                     denial = await session.call_tool("audit_project", {"project": "../"})
                     self.assertEqual(denial.structuredContent["result"], "incomplete")
 
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             (root / "ok.py").write_text("x = 1", encoding="utf-8")
+            (root / "requirements.txt").write_text("demo==1.2.3",encoding="utf-8")
             asyncio.run(asyncio.wait_for(run(root), timeout=25))
