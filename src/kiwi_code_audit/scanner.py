@@ -12,11 +12,10 @@ from pathlib import Path
 from typing import Any
 
 from . import __version__
-from .rules import RULES, extended_line_rules, extended_python_rules
+from .rules import SEVERITIES, RULES, extended_line_rules, extended_python_rules
 from .paths import safe_read, read_under, is_link, normalize_path
 
-SEVERITIES = {"info": 0, "low": 1, "medium": 2, "high": 3, "critical": 4}
-EXTENSIONS = {".py": "python", ".js": "javascript", ".jsx": "javascript", ".mjs": "javascript", ".cjs": "javascript", ".ts": "javascript", ".tsx": "javascript", ".rs": "rust", ".cs": "csharp", ".json": "config", ".toml": "config", ".ini": "config", ".yaml": "config", ".yml": "config", ".env": "config", ".go": "go", ".java": "java", ".kt": "config", ".sh": "config", ".ps1": "config", ".xml": "config", ".csproj": "config", ".props": "config", ".targets": "config"}
+EXTENSIONS = {".py": "python", ".js": "javascript", ".jsx": "javascript", ".mjs": "javascript", ".cjs": "javascript", ".ts": "javascript", ".tsx": "javascript", ".rs": "rust", ".cs": "csharp", ".json": "config", ".toml": "config", ".ini": "config", ".yaml": "config", ".yml": "config", ".env": "config", ".go": "go", ".java": "java", ".kt": "kotlin", ".kts": "kotlin", ".gradle": "config", ".sh": "config", ".ps1": "config", ".xml": "config", ".csproj": "config", ".props": "config", ".targets": "config"}
 IGNORED = {".git", ".hg", ".svn", ".venv", "venv", "node_modules", "target", "bin", "obj", "dist", "build", "__pycache__", ".pytest_cache", ".mypy_cache", "coverage", ".idea"}
 
 
@@ -42,6 +41,8 @@ def language_for(relative: Path) -> str | None:
         return "config"
     if relative.name == ".env" or relative.name.startswith(".env."):
         return "dotenv"
+    if relative.name == "AndroidManifest.xml":
+        return "android_manifest"
     lang = EXTENSIONS.get(relative.suffix.lower())
     if lang == "config" and relative.parts[:2] == (".github", "workflows") and relative.suffix.lower() in {".yml", ".yaml"}:
         return "workflow"

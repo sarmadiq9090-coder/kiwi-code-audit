@@ -26,3 +26,18 @@
 ## 0.2.0
 - Twenty-eight built-in rules, ten external report formats, three MCP tools.
 - Multi-project batch audit, versioned reports, policies, baseline and suppression workflows.
+
+## 0.4.0.dev0 — unpublished candidate
+
+- Seven additional review rules (four Python AST candidates, three Android/Kotlin lexical candidates).
+- Graph, changed-file impact, finding pagination, explicit quality evidence, dependency inventory, declaration-only CycloneDX export, advisory relocation hints and doctor.
+- Four read-only MCP tools, seven packaged schemas, GitLab Code Quality output and three additional product profiles.
+- Older 0.3.0 baselines intentionally remain version-incompatible. No weakening of release gates.
+
+## 0.4.0rc1 — candidate for review
+
+- Explicit offline OSV advisory records, exact-version and bounded SemVer timeline matching, unsupported range diagnostics.
+- Declared npm license review against an explicit limited allowlist; unknown or conflicting declarations fail closed.
+- Reject ambiguous npm alias identities and mismatched nested JUnit aggregates; strengthen malformed-evidence handling.
+- Deterministic randomized regression probes for SCC and SemVer intervals.
+- No network-based advisory coverage, verified license text, release authorization, or modified CI gates.

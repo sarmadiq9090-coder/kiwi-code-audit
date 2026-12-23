@@ -82,3 +82,13 @@ def render_rdjson(report: dict) -> dict:
          "location":{"path":f["path"],"range":{"start":{"line":f["line"],"column":1}}},
          "severity":severity[f["severity"]],"code":{"value":f["id"]}}
         for f in report["findings"] if not f.get("suppressed")]}
+
+
+def render_gitlab(report: dict) -> list | dict:
+    """GitLab Code Quality artifact. Never emit an empty success for incomplete input."""
+    if report.get("complete") is not True or report.get("scope",{}).get("scan_mode","full") != "full":
+        return {"error":"Incomplete or partial audits cannot be exported as GitLab Code Quality."}
+    levels = {"critical":"blocker","high":"critical","medium":"major","low":"minor","info":"info"}
+    return [{"description":f["title"],"check_name":f["id"],"fingerprint":f["fingerprint"],
+             "severity":levels[f["severity"]],"location":{"path":f["path"],"lines":{"begin":f["line"]}}}
+            for f in report["findings"] if not f.get("suppressed")]

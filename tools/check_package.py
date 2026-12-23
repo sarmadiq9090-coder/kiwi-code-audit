@@ -36,7 +36,7 @@ def inspect(wheel):
         for name in names:
             path = PurePosixPath(name)
             require(not path.is_absolute() and ".." not in path.parts and "\\" not in name, "Unsafe archive entry")
-        for kind in ("report", "policy", "batch", "checks", "changes", "advisor"):
+        for kind in ("report", "policy", "batch", "checks", "changes", "advisor", "insights"):
             require(f"kiwi_code_audit/schemas/{kind}.schema.json" in names, "Missing packaged schema")
         records = [n for n in names if n.endswith(".dist-info/RECORD")]
         require(len(records) == 1, "Missing or duplicate RECORD")

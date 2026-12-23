@@ -1,3 +1,62 @@
+# Quality report — 0.4.0rc1 (candidate, not published)
+
+- 229/229 local tests passed on Linux / Python 3.12.16, including live MCP stdio.
+  This is 60 more tests than the verified v0.3.0 base and 20 more than dev0.
+- Offline two-build wheel identity and RECORD integrity verified. The clean
+  installation ran 229 tests: 228 passed, one optional MCP test skipped.
+  Wheel SHA256: `68554b113f8202c59ec84e681dc7a19aba5c61fbc921cc7a994fe0217fa4ba38`.
+- Draft 2020-12 insights schema checked against 11 representative documents.
+  Python 3.10 grammar check passed for all 29 source/test Python files; this is
+  not actual Python 3.10 runtime evidence.
+- Self-scan complete: 26 supported files, 35 low-severity candidates, zero
+  medium/high/critical. Static package graph: 19 Python files, 72 edges, no cycles.
+  These findings do not certify security.
+- Local OSV exact/SemVer matching and limited declared-license review tested with
+  synthetic fixtures; no live or authenticated database coverage is claimed.
+  Nested JUnit aggregate and malformed data cases tested. Seeded randomized
+  graph/interval tests are not a full fuzz or mutation campaign.
+- Hosted CI, including both macOS/Python configurations, external analyzer and
+  browser probes, is required on the exact candidate. No release or tag yet.
+
+---
+
+# Quality report — 0.4.0.dev0 candidate (unpublished)
+
+## Verified locally
+
+- 209/209 tests passed on Linux, Python 3.12.16, including real MCP stdio
+  discovery and calls to all ten tools. 40 tests added relative to the verified
+  0.3.0 base. The SDK still emits its existing Pydantic settings warning.
+- Two offline wheels were byte-identical. Archive safety, all seven packaged
+  schemas and every RECORD entry were checked. A fresh clean installation
+  ran 209 tests: 208 passed, one optional MCP test skipped intentionally.
+- Draft 2020-12 insights schema validated with nine representative result
+  documents, including stale page and bounded-response errors.
+- Previously blob-verified 30-file GH Release Preflight corpus: full scan
+  complete, 12 low-severity candidates and zero medium/high/critical candidates;
+  the Python graph observed 17 files, 45 edges and no cycles. Ten finding facts
+  occupied 2,563 bytes versus 5,673 bytes for the full serialized report in this
+  sample. This is pagination, not lossless compression or a token benchmark.
+- Self-scan of package: 25 supported files, 32 low-severity candidates and no
+  medium/high/critical findings. The Python package graph observed 18 files,
+  67 edges and no cycles after moving shared severity metadata to rules.py.
+  The initial static cycle involved a deferred compatibility import; the refactor
+  preserves the public scanner.SEVERITIES alias.
+- GitLab and CycloneDX export fields checked against official documentation;
+  GitLab hosted ingestion and CycloneDX full external schema verification
+  have not been executed locally.
+
+## Required before publishing
+
+The candidate is not a GitHub release, tag, commit, or PyPI package. Hosted
+CI must run all existing required jobs on the actual proposed commit. The
+candidate did not change release gating or CI job definitions. Cross-platform
+runtime behavior, external analyzer probes, browser and actual device testing
+must not be inferred from Linux unit tests. Consult INSIGHTS.md and ROADMAP.md
+for feature-specific limits and outstanding work.
+
+---
+
 # Quality report — v0.3.0 development branch
 
 ## Local verification

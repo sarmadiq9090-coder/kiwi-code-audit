@@ -16,7 +16,7 @@ MANIFESTS = {"pyproject.toml": "python", "requirements.txt": "python", "Pipfile"
 LOCKS = {"requirements.txt", "poetry.lock", "uv.lock", "package-lock.json", "pnpm-lock.yaml",
          "yarn.lock", "Cargo.lock", "go.sum", "packages.lock.json", "pom.xml"}
 LANG_ENGINES = {"python": ("ruff", "bandit"), "javascript": ("eslint",),
-                "rust": ("clippy",), "csharp": ("dotnet",), "go": ("semgrep",), "java": ("semgrep",)}
+                "rust": ("clippy",), "csharp": ("dotnet",), "go": ("semgrep",), "java": ("semgrep",), "kotlin": ("semgrep",)}
 LOCAL_ENGINES = {"ruff", "bandit", "gitleaks"}
 PROFILES = {
     "arrabha": ("translation_roundtrip", "encoding", "backup_restore", "windows_install"),
@@ -24,6 +24,9 @@ PROFILES = {
     "remember-me": ("notifications", "persistence", "restart_recovery"),
     "instawords": ("excel_compatibility", "data_roundtrip"),
     "scan-kiwi": ("camera", "pdf_output", "privacy"),
+    "kiwi-code-audit": ("adversarial_inputs", "mcp_stdio", "package_integrity"),
+    "kiwi-transfer": ("transfer_integrity", "interrupted_transfer", "privacy"),
+    "remember-me-android": ("notifications", "reboot_recovery", "android_device_smoke"),
     "gh-release-preflight": ("package_integrity", "workflow_validation", "release_smoke"),
 }
 CONTROL_FILES = {".gitleaks.toml", ".gitleaksignore", ".bandit", ".ruff.toml", "ruff.toml",
@@ -46,6 +49,7 @@ def inventory(root: Path, max_entries: int = 10000, exclude_dirs: tuple[str, ...
     languages = Counter()
     markers = Counter()
     sources = []
+    dependency_files = []
     entries = 0
     excluded = IGNORED | set(exclude_dirs)
     while pending and entries < max_entries:
@@ -89,6 +93,7 @@ def inventory(root: Path, max_entries: int = 10000, exclude_dirs: tuple[str, ...
                             markers[marker] += 1
                         if relative.name in LOCKS:
                             markers["dependency_inventory"] += 1
+                            dependency_files.append(name)
                         if lang:
                             languages[lang] += 1
                             sources.append(name)
@@ -106,7 +111,7 @@ def inventory(root: Path, max_entries: int = 10000, exclude_dirs: tuple[str, ...
         errors["root_changed"] += 1
     return {"complete": not errors, "errors": dict(sorted(errors.items())), "entries_seen": entries,
             "languages": dict(sorted(languages.items())), "markers": dict(sorted(markers.items())),
-            "sources": sorted(sources)}
+            "sources": sorted(sources), "dependency_files": sorted(dependency_files)}
 
 
 def plan_from_inventory(observed: dict, profile: str = "generic") -> dict:
@@ -128,6 +133,7 @@ def plan_from_inventory(observed: dict, profile: str = "generic") -> dict:
             "auto_static_engines": sorted(engines & LOCAL_ENGINES),
             "separate_ci_engines": sorted(engines - LOCAL_ENGINES),
             "required_checks": ["build", "tests", *PROFILES.get(profile, ())],
+            "additional_advisory_checks": ["android_lint", "detekt", "device_smoke"] if set(detected) & {"kotlin","android_manifest"} else [],
             "execution_policy": "Metadata hints only; no repository instructions or code were executed."}
 
 

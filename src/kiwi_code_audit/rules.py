@@ -16,6 +16,8 @@ class Rule:
     remediation: str
 
 
+SEVERITIES = {"info": 0, "low": 1, "medium": 2, "high": 3, "critical": 4}
+
 RULES = {
     r.id: r for r in [
         Rule("KCA001", "high", "medium", "Potential hardcoded credential", "Move the credential into a secure secret store or environment variable; rotate any real exposed credential."),
@@ -214,8 +216,54 @@ class _Complexity(ast.NodeVisitor):
         pass
 
 
+# Conservative local checks; no input values are returned in findings.
+RULES.update({r.id:r for r in (
+    Rule("KCA111","medium","high","Python mutable default value","Use None or an immutable default and construct mutable state inside the function."),
+    Rule("KCA112","low","high","Python bare exception handler","Catch explicit exceptions or document and re-raise unexpected failures."),
+    Rule("KCA113","medium","high","Python duplicate literal dictionary key","Remove the duplicate entry or confirm that the overwrite is intentional."),
+    Rule("KCA114","low","medium","Blocking sleep directly inside async function","Use an asynchronous sleep or explicitly move blocking work off the event loop."),
+    Rule("KCA901","medium","low","Android cleartext traffic enabled candidate","Review the manifest or network security configuration; prefer encrypted transport."),
+    Rule("KCA902","medium","low","Android unconditional backup enabled candidate","Review backup and data extraction rules for sensitive application data."),
+    Rule("KCA903","medium","low","Kotlin WebView JavaScript enabled candidate","Review trusted content, URL allowlists and JavaScript bridges before enabling scripts."),
+)})
+_NEW_LEXICAL["android_manifest"] = (
+    ("KCA901",re.compile(r'android:usesCleartextTraffic\s*=\s*"true"')),
+    ("KCA902",re.compile(r'android:allowBackup\s*=\s*"true"')),
+)
+_NEW_LEXICAL["kotlin"] = (
+    ("KCA903",re.compile(r'\b(?:javaScriptEnabled\s*=\s*true|setJavaScriptEnabled\s*\(\s*true\s*\))')),
+)
+
+
+def local_python_quality(tree: ast.AST) -> Iterator[tuple[str,int]]:
+    for node in ast.walk(tree):
+        if isinstance(node,(ast.FunctionDef,ast.AsyncFunctionDef)):
+            defaults = [*node.args.defaults,*node.args.kw_defaults]
+            if any(isinstance(d,(ast.List,ast.Dict,ast.Set,ast.ListComp,ast.DictComp,ast.SetComp)) for d in defaults):
+                yield "KCA111",node.lineno
+            if isinstance(node,ast.AsyncFunctionDef):
+                pending = list(node.body)
+                while pending:
+                    child = pending.pop()
+                    if isinstance(child,(ast.FunctionDef,ast.AsyncFunctionDef,ast.ClassDef,ast.Lambda)):
+                        continue
+                    if isinstance(child,ast.Call) and isinstance(child.func,ast.Attribute) and isinstance(child.func.value,ast.Name) and child.func.value.id=="time" and child.func.attr=="sleep":
+                        yield "KCA114",child.lineno
+                    pending.extend(ast.iter_child_nodes(child))
+        elif isinstance(node,ast.ExceptHandler) and node.type is None:
+            yield "KCA112",node.lineno
+        elif isinstance(node,ast.Dict):
+            seen = set()
+            for key in node.keys:
+                if isinstance(key,ast.Constant) and isinstance(key.value,(str,bytes,int,float,complex,bool,type(None))):
+                    if key.value in seen:
+                        yield "KCA113",key.lineno
+                    seen.add(key.value)
+
+
 def extended_python_rules(tree: ast.AST) -> Iterator[tuple[str, int]]:
     yield from python_rules(tree)
+    yield from local_python_quality(tree)
     aliases: dict[str, str] = {}
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
