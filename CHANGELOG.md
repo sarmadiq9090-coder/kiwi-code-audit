@@ -41,3 +41,49 @@
 - Reject ambiguous npm alias identities and mismatched nested JUnit aggregates; strengthen malformed-evidence handling.
 - Deterministic randomized regression probes for SCC and SemVer intervals.
 - No network-based advisory coverage, verified license text, release authorization, or modified CI gates.
+
+## 0.5.0.dev0 — unpublished security candidate
+
+- Three bounded Python input-flow rules, for 38 built-in checks.
+- CodeQL SARIF severity and precision support; explicit GitHub alert review.
+- Opt-in OSV batch lookup and VirusTotal hash-only reputation lookup.
+- Final EXE SHA-256 and PE preflight, same-hash historical reputation and age guard.
+- Read-only two-snapshot candidate verification and an eleventh MCP tool.
+- Inactive full-commit-pinned GitHub CodeQL and Dependency Review example.
+- Additive insight schemas and regression tests.
+
+## 0.5.1.dev0 — unpublished artifact-security candidate
+
+- Optional local ClamAV execution against a bounded private byte snapshot,
+  with official-signature and freshness flags, explicit isolation, and no shell.
+- Cross-check single-file verdict, scan counts, signatures, exit status,
+  original and snapshot bytes. Missing, contradictory or failed evidence is
+  incomplete; detections remain visible without raw engine messages.
+- Combine the local scan and VirusTotal hash evidence with EXE preflight.
+- Additive insight schema, synthetic execution-contract and regression tests.
+- No real scanner availability or malware-free result claimed.
+
+## 0.6.0.dev0 — priority development candidate (unpublished)
+
+- Twenty-five additional bounded native review rules (63 total), more
+  language detection and five additional declaration formats.
+- Release artifact sets and hash-bound declared security evidence; Windows
+  signature/Defender example exporters pending actual Windows validation.
+- Grype/Trivy package reports and flat CycloneDX component evidence.
+- Dependency snapshot comparison and project-health summary, two new
+  read-only MCP tools (13 total), finance and web project profiles.
+- Explicit OSV watch comparisons and reviewed digest-pinned data-only literal
+  packs for continuous updates, optional offline HTML reports.
+- Inactive Dependabot example; no automatic executable or library updates.
+
+## 0.6.1.dev0 — unpublished maintenance candidate
+
+- Scheduler-ready OSV refresh command with a bounded, append-only local
+  history, automatic same-inventory comparison, and explicit network consent.
+  Incomplete live results never replace the latest complete baseline.
+  Inventory changes are reported distinctly and begin a separate comparison
+  baseline; missing advisory matches are not evidence of remediation.
+- Shared review metadata and package identity helpers remove the observed
+  deferred-import cycle without changing existing public report shapes.
+- No background scheduler, remote code installation, hosted workflow,
+  publication or release is enabled by default.

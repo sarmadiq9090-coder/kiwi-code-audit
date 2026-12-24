@@ -9,26 +9,11 @@ import tokenize
 from collections import Counter, defaultdict, deque
 from pathlib import Path, PurePosixPath
 from .paths import is_link, normalize_path, read_under
-from .planner import inventory
+from .insights_common import envelope, project_inventory
 from .policy import apply_policy
 from .scanner import Limits, scan_project
 
 LIMITS = Limits(max_files=1000, max_total_bytes=8*1024*1024, max_entries=10000, max_findings=250)
-
-
-def envelope(kind: str, errors: Counter) -> dict:
-    return {"schema_version": "1", "kind": kind, "complete": not errors,
-            "incomplete_reasons": dict(sorted(errors.items())), "release_eligible": False}
-
-
-def project_inventory(root: Path):
-    root = Path(root)
-    if is_link(root) or not root.is_dir():
-        raise ValueError("Invalid project root")
-    root = root.resolve(strict=True)
-    info = root.stat()
-    observed = inventory(root)
-    return root, (info.st_dev, info.st_ino), observed, Counter(observed["errors"])
 
 
 def canonical_paths(paths: list[str], limit: int = 200) -> list[str]:
@@ -264,3 +249,59 @@ def bounded_agent_result(result: dict, max_bytes: int = 64000) -> dict:
         return result
     return {**envelope(result["kind"],Counter({"agent_response_limit":1})),
             "detail":"Use the local CLI for the full bounded artifact."}
+
+
+def verify_candidate(before_root: Path, after_root: Path, project_id: str) -> dict:
+    """Compare two explicit source trees without applying or executing a patch."""
+    from .policy import compare, validate_snapshot
+    before_root,after_root = Path(before_root),Path(after_root)
+    if is_link(before_root) or is_link(after_root) or before_root.resolve()==after_root.resolve():
+        raise ValueError("Select distinct real snapshot directories")
+    policy = {"project_id":project_id}
+    before = apply_policy(scan_project(before_root,LIMITS),policy)
+    after = apply_policy(scan_project(after_root,LIMITS),policy)
+    errors = Counter()
+    if not before["complete"]:
+        errors["before_scan_incomplete"] += 1
+    if not after["complete"]:
+        errors["after_scan_incomplete"] += 1
+    comparison = None
+    new_high = []
+    current_high = []
+    if not errors:
+        comparison = compare(before,after)
+        rows = validate_snapshot(after)
+        for identity in comparison["new"]+comparison["worsened"]:
+            row = rows[identity]
+            if row["severity"] in {"high","critical"}:
+                new_high.append({k:row[k] for k in ("id","path","line","severity","fingerprint")})
+        current_high = [identity for identity,row in rows.items() if row["severity"] in {"high","critical"} and not row["suppressed"]]
+        if len(new_high)>100:
+            errors["review_output_limit"] += 1
+    return {**envelope("candidate_verification",errors),"scope":"Two local source snapshots; exact locations only; not a Git diff, functional test or patch application",
+            "comparison":comparison,"new_high_candidates":new_high[:100],"current_high_count":len(current_high) if comparison is not None else None,
+            "result":"incomplete" if errors else "fail" if new_high else "review"}
+
+
+def project_health(root: Path, profile: str = "generic") -> dict:
+    """Model-friendly bounded project summary; not a composite safety score."""
+    from .planner import plan_project
+    from .evidence import dependencies
+    root=Path(root)
+    scan=scan_project(root,LIMITS)
+    plan=plan_project(root,profile)
+    deps=dependencies(root) if plan["manifest_hints"].get("dependency_inventory") else None
+    errors=Counter()
+    if not scan["complete"]:errors["source_scan_incomplete"]+=1
+    if not plan["inventory_complete"]:errors["inventory_incomplete"]+=1
+    if deps is not None and not deps["complete"]:errors["dependency_inventory_incomplete"]+=1
+    counts=Counter(f["severity"] for f in scan["findings"])
+    return {**envelope("project_health_review",errors),"profile":profile,
+            "files_scanned":scan["scope"]["files_scanned"],"lines_scanned":scan["scope"]["lines_scanned"],
+            "findings_by_severity":{k:counts[k] for k in ("critical","high","medium","low","info")},
+            "source_scan_complete":scan["complete"],"inventory_complete":plan["inventory_complete"],
+            "declared_dependency_status":"not_observed" if deps is None else "observed" if deps["complete"] else "incomplete",
+            "declared_package_count":len(deps["packages"]) if deps is not None else None,
+            "recommended_engines":plan["recommended_engines"],"required_checks":plan["required_checks"],
+            "scope":"Local review snapshot; no analyzer execution, runtime testing, malware certification or numeric safety score",
+            "result":"incomplete" if errors else "fail" if counts["critical"] or counts["high"] else "review"}

@@ -1,0 +1,7 @@
+{
+  "schema_version": "1",
+  "rules": [
+    {"id": "LOCAL-DEBUG-FLAG", "language": "python", "severity": "medium", "literal": "DEBUG = True"},
+    {"id": "LOCAL-ELECTRON-UNSAFE", "language": "javascript", "severity": "high", "literal": "webSecurity: false"}
+  ]
+}

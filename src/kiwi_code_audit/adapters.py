@@ -1,6 +1,7 @@
 """Import explicit, bounded artifacts. Never execute or download analyzers."""
 from __future__ import annotations
 import json
+import re
 from pathlib import Path
 from typing import Any
 from .paths import SAFE_ID, normalize_path, safe_read
@@ -145,6 +146,8 @@ def load_external(engine: str, file: Path, root: Path | None, limit: int = 4 * 1
                         if _map(note).get("level") == "error":
                             incomplete += 1
             defaults = {}
+            security_levels = {}
+            precisions = {}
             rule_ids = []
             for rule in _array(driver.get("rules", [])):
                 rule = _map(rule)
@@ -153,6 +156,17 @@ def load_external(engine: str, file: Path, root: Path | None, limit: int = 4 * 1
                     raise ValueError("Duplicate SARIF rule")
                 rule_ids.append(rule_id)
                 defaults[rule_id] = _map(rule.get("defaultConfiguration", {})).get("level")
+                props = _map(rule.get("properties",{}))
+                if "security-severity" in props:
+                    score = props["security-severity"]
+                    if not isinstance(score,str) or not re.fullmatch(r"(?:[0-9]|10)(?:\.[0-9]{1,6})?",score) or not 0<float(score)<=10:
+                        incomplete += 1
+                    else:
+                        numeric = float(score)
+                        security_levels[rule_id] = "critical" if numeric>=9 else "high" if numeric>=7 else "medium" if numeric>=4 else "low"
+                precision = props.get("precision")
+                if precision in ("very-high","high","medium","low"):
+                    precisions[rule_id] = "high" if precision=="very-high" else precision
             artifacts = _array(run.get("artifacts", []))
             for item in _array(run.get("results")):
                 item = _map(item)
@@ -175,7 +189,7 @@ def load_external(engine: str, file: Path, root: Path | None, limit: int = 4 * 1
                     artifact = _map(physical.get("artifactLocation"))
                     region = _map(physical.get("region", {}))
                     path = _sarif_path(artifact, artifacts, root)
-                    add(namespace + raw_rule, path, region.get("startLine", 1), LEVELS[level])
+                    add(namespace + raw_rule, path, region.get("startLine", 1), security_levels.get(raw_rule,LEVELS[level]), precisions.get(raw_rule,"unknown"))
     elif engine == "bandit":
         obj = _map(data)
         incomplete += len(_array(obj.get("errors")))

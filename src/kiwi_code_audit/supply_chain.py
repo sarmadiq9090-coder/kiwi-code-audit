@@ -5,22 +5,13 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 from .adapters import read_json
-from .evidence import dependencies, PACKAGE, VERSION
-from .insights import envelope
+from .evidence import dependencies
+from .package_identity import PACKAGE, VERSION, _name
+from .insights_common import envelope
 
-ECOSYSTEMS = {"PyPI":"pypi","npm":"npm","crates.io":"cargo","NuGet":"nuget"}
+ECOSYSTEMS = {"PyPI":"pypi","npm":"npm","crates.io":"cargo","NuGet":"nuget","Go":"go","Packagist":"composer"}
 ADVISORY_ID = re.compile(r"(?:CVE-[0-9]{4}-[0-9]{4,}|GHSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}|(?:PYSEC|RUSTSEC|OSV|GO|GSD)-[A-Za-z0-9.-]{1,70})\Z")
 SEMVER = re.compile(r"(0|[1-9][0-9]{0,9})\.(0|[1-9][0-9]{0,9})\.(0|[1-9][0-9]{0,9})(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?\Z")
-
-
-def _name(ecosystem, name):
-    if not isinstance(name,str) or not PACKAGE.fullmatch(name):
-        raise ValueError("Invalid package identity")
-    if ecosystem == "pypi":
-        return re.sub(r"[-_.]+","-",name).lower()
-    if ecosystem == "nuget":
-        return name.lower()
-    return name
 
 
 def _semver(value):
