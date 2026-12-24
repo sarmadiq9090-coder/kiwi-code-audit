@@ -64,24 +64,32 @@ def is_link(path: Path) -> bool:
     return stat.S_ISLNK(info.st_mode) or bool(getattr(info, "st_file_attributes", 0) & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0))
 
 
+class ReadLimitExceeded(ValueError):
+    """A regular source is larger than the caller's bounded read budget."""
+
+
 def read_fd(fd: int, before: os.stat_result, limit: int) -> bytes:
     info = os.fstat(fd)
     if not stat.S_ISREG(info.st_mode) or (info.st_dev, info.st_ino) != (before.st_dev, before.st_ino):
         raise ValueError("File changed during open")
     if info.st_size > limit:
-        raise ValueError("File exceeds byte limit")
+        raise ReadLimitExceeded("File exceeds byte limit")
     with os.fdopen(fd, "rb", closefd=False) as stream:
         data = stream.read(limit + 1)
     after = os.fstat(fd)
-    if len(data) > limit or (info.st_size, info.st_mtime_ns) != (after.st_size, after.st_mtime_ns):
-        raise ValueError("File changed or exceeds byte limit")
+    if (info.st_size, info.st_mtime_ns) != (after.st_size, after.st_mtime_ns):
+        raise ValueError("File changed during read")
+    if len(data) > limit:
+        raise ReadLimitExceeded("File exceeds byte limit")
     return data
 
 
 def safe_read(path: Path, limit: int) -> bytes:
     before = path.lstat()
-    if not stat.S_ISREG(before.st_mode) or is_link(path) or before.st_size > limit:
-        raise ValueError("Not a regular file or exceeds byte limit")
+    if not stat.S_ISREG(before.st_mode) or is_link(path):
+        raise ValueError("Not a regular file")
+    if before.st_size > limit:
+        raise ReadLimitExceeded("File exceeds byte limit")
     flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_BINARY", 0)
     fd = os.open(path, flags)
     try:
@@ -107,8 +115,10 @@ def read_under(root: Path, relative: Path, limit: int, root_identity: tuple[int,
                 cur = new
             leaf = relative.name
             before = os.stat(leaf, dir_fd=cur, follow_symlinks=False)
-            if not stat.S_ISREG(before.st_mode) or before.st_size > limit:
+            if not stat.S_ISREG(before.st_mode):
                 raise ValueError("Not a regular file")
+            if before.st_size > limit:
+                raise ReadLimitExceeded("File exceeds byte limit")
             fd = os.open(leaf, os.O_RDONLY | os.O_NOFOLLOW | getattr(os, "O_NONBLOCK", 0), dir_fd=cur)
             try:
                 return read_fd(fd, before, limit)

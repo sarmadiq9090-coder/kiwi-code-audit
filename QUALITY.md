@@ -1,4 +1,6 @@
-# Quality report — 0.4.0rc1 (candidate, not published)
+# Historical quality report — 0.4.0rc1 (published pre-release)
+
+This record applies to rc1 only; rc2 requires its own test and release evidence.
 
 - 229/229 local tests passed on Linux / Python 3.12.16, including live MCP stdio.
   This is 60 more tests than the verified v0.3.0 base and 20 more than dev0.

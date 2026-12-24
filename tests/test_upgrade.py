@@ -75,6 +75,17 @@ class Upgrade(unittest.TestCase):
         self.assertNotIn("KCA110", self.ids("a.py", "def foo(x):\n    return x"))
     def test_js_html(self):
         self.assertIn("KCA203", self.ids("a.js", "target.innerHTML = data;"))
+    def test_js_empty_clear_safe(self):
+        for code in ('target.innerHTML = "";', "target.innerHTML = '';"):
+            with self.subTest(code=code):
+                self.assertNotIn("KCA203", self.ids("a.js",code))
+
+    def test_js_empty_clear_ambiguous_still_candidate(self):
+        for code in ('target.innerHTML = "" + data;', 'target.innerHTML = ""; other.innerHTML = data;',
+                     'target.innerHTML = `\${data}`;', 'target.innerHTML = "not empty";'):
+            with self.subTest(code=code):
+                self.assertIn("KCA203",self.ids("a.js",code))
+
     def test_js_safe_text(self):
         self.assertNotIn("KCA203", self.ids("a.js", "target.textContent = data;"))
     def test_js_certificate(self):

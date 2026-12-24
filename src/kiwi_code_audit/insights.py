@@ -8,12 +8,14 @@ import json
 import tokenize
 from collections import Counter, defaultdict, deque
 from pathlib import Path, PurePosixPath
-from .paths import is_link, normalize_path, read_under
+from .paths import ReadLimitExceeded, is_link, normalize_path, read_under
 from .planner import inventory
 from .policy import apply_policy
 from .scanner import Limits, scan_project
 
-LIMITS = Limits(max_files=1000, max_total_bytes=8*1024*1024, max_entries=10000, max_findings=250)
+STRUCTURE_LIMITS = Limits(max_files=3000, max_total_bytes=24*1024*1024, max_entries=30000)
+PAGE_LIMITS = Limits()
+STRUCTURE_EDGE_LIMIT = 20000
 
 
 def envelope(kind: str, errors: Counter) -> dict:
@@ -21,13 +23,13 @@ def envelope(kind: str, errors: Counter) -> dict:
             "incomplete_reasons": dict(sorted(errors.items())), "release_eligible": False}
 
 
-def project_inventory(root: Path):
+def project_inventory(root: Path, max_entries: int = 10000):
     root = Path(root)
     if is_link(root) or not root.is_dir():
         raise ValueError("Invalid project root")
     root = root.resolve(strict=True)
     info = root.stat()
-    observed = inventory(root)
+    observed = inventory(root, max_entries=max_entries)
     return root, (info.st_dev, info.st_ino), observed, Counter(observed["errors"])
 
 
@@ -84,10 +86,15 @@ def cyclic_components(nodes, edges):
     return sorted(components)
 
 
-def structure(root: Path) -> dict:
-    root, identity, observed, errors = project_inventory(root)
+def structure(root: Path, limits: Limits = STRUCTURE_LIMITS, edge_limit: int = STRUCTURE_EDGE_LIMIT) -> dict:
+    limits.validate()
+    if type(edge_limit) is not int or not 1 <= edge_limit <= 20000:
+        raise ValueError("Invalid structure edge limit")
+    if limits.max_entries > 30000:
+        raise ValueError("Invalid structure inventory limit")
+    root, identity, observed, errors = project_inventory(root, limits.max_entries)
     all_paths = [p for p in observed["sources"] if p.endswith(".py")]
-    paths = all_paths[:LIMITS.max_files]
+    paths = all_paths[:limits.max_files]
     if not paths:
         errors["no_python_files"] += 1
     if len(all_paths) > len(paths):
@@ -102,17 +109,27 @@ def structure(root: Path) -> dict:
         errors["ambiguous_module"] += 1
     edges, parsed, metrics = set(), [], []
     total, external, dynamic = 0, 0, 0
-    for path in paths:
-        remaining = LIMITS.max_total_bytes - total
+    for index, path in enumerate(paths):
+        remaining = limits.max_total_bytes - total
         if remaining <= 0:
-            errors["byte_limit"] += 1
+            errors["byte_limit"] += len(paths) - index
             break
         try:
-            data = read_under(root,Path(path),min(remaining,LIMITS.max_file_bytes),identity)
-            total += len(data)
+            data = read_under(root,Path(path),min(remaining,limits.max_file_bytes),identity)
+        except ReadLimitExceeded:
+            if remaining < limits.max_file_bytes:
+                errors["byte_limit"] += len(paths) - index
+                break
+            errors["file_byte_limit"] += 1
+            continue
+        except (OSError, ValueError):
+            errors["python_read_error"] += 1
+            continue
+        total += len(data)
+        try:
             encoding,_ = tokenize.detect_encoding(io.BytesIO(data).readline)
             tree = ast.parse(data.decode(encoding))
-        except (OSError, ValueError, SyntaxError, UnicodeError, LookupError, RecursionError, MemoryError):
+        except (ValueError, SyntaxError, UnicodeError, LookupError, RecursionError, MemoryError):
             errors["python_unparsed"] += 1
             continue
         parsed.append(path)
@@ -152,7 +169,7 @@ def structure(root: Path) -> dict:
                         matched = True
                         target = targets[0]
                         if target != path:
-                            if len(edges) < 4000:
+                            if len(edges) < edge_limit:
                                 edges.add((path,target))
                             elif (path,target) not in edges:
                                 errors["edge_limit"] = 1
@@ -172,9 +189,9 @@ def structure(root: Path) -> dict:
             "dynamic_import_candidates":dynamic}
 
 
-def impact(root: Path, changed: list[str]) -> dict:
+def impact(root: Path, changed: list[str], limits: Limits = STRUCTURE_LIMITS, edge_limit: int = STRUCTURE_EDGE_LIMIT) -> dict:
     changed = canonical_paths(changed)
-    graph = structure(root)
+    graph = structure(root, limits, edge_limit)
     errors = Counter(graph["incomplete_reasons"])
     known = set(graph["files"])
     if any(p not in known for p in changed):
@@ -197,11 +214,11 @@ def impact(root: Path, changed: list[str]) -> dict:
 def findings_page(root: Path, offset: int = 0, limit: int = 25,
                   max_bytes: int = 16000, expected_snapshot: str | None = None,
                   severity: str | None = None) -> dict:
-    if (type(offset) is not int or not 0 <= offset <= 250 or type(limit) is not int or not 1 <= limit <= 100
+    if (type(offset) is not int or not 0 <= offset <= PAGE_LIMITS.max_findings or type(limit) is not int or not 1 <= limit <= 100
         or type(max_bytes) is not int or not 1024 <= max_bytes <= 64000 or severity not in {None,"critical","high","medium","low","info"}
         or (offset and not expected_snapshot)):
         raise ValueError("Invalid page arguments")
-    report = apply_policy(scan_project(root,LIMITS),{})
+    report = apply_policy(scan_project(root,PAGE_LIMITS),{})
     # Only fixed rule metadata and identifier facts, never file contents.
     items = [{k:f[k] for k in ("id","source","severity","confidence","path","line","fingerprint","suppressed")}
              for f in report["findings"] if severity is None or f["severity"] == severity]

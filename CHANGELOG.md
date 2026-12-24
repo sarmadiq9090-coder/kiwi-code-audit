@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0rc2 — candidate
+
+- Distinguish total/per-file read budget exhaustion from unreadable or unparseable source.
+- Expand bounded structure and finding-page defaults; configurable CLI structure/impact budget.
+- Improve empty HTML-clear precision and test-context review guidance without weakening gate policy.
+- Add regression and transport coverage; no release approval claimed.
+
 ## 0.3.0
 
 - Stack discovery and FastKiwi profile-specific quality check recommendations.
