@@ -1,3 +1,31 @@
+# Quality report — 0.4.0rc3 candidate (unpublished)
+
+Starting point: published rc2 main commit 0557cd95a107f4d0c79f4112340a9547c932e6c1.
+All 71 tracked local baseline blobs matched the GitHub commit by SHA before editing.
+Baseline tests: 238 passed locally (Linux/Python 3.12.16, including MCP stdio).
+Candidate tests: 245 passed locally, including live MCP stdio and seven new
+precision regressions.
+Offline two-build wheel identity, RECORD and packaged schemas verified; clean
+install ran 245 tests (244 passed, optional MCP test skipped). Wheel SHA-256:
+`13147ba75d1502f4fd2ffbd0ea174a9e84e926e21e38cd1f75b345ca6f808637`.
+
+Same preserved InstaFind main/release source corpora, 312 supported files each:
+- Main 166,756 lines; release 166,710 lines; both scans complete.
+- rc2: 2 high, 1,390 medium, 4 low. rc3: 0 high, 1,392 medium, 4 low.
+- The two PEM-processing expressions become KCA005 medium candidates, not silent
+  suppressions. Literal and ambiguous key markers keep the high KCA002 rule.
+- 740 Rust candidates have vendor path hints, 9 have test path hints, and 641
+  have other path hints. All remain medium; ownership and safety are unverified.
+- High-severity gate now passes under the same threshold; this is not a release
+  or security certification. No source changes were made to InstaFind.
+
+Pending: hosted CI on the exact candidate, real advisory lookup and executable
+analysis, wider labeled precision/recall benchmarks. Narrow shell idioms are
+recognized lexically, not via a shell parser; nearby code may still require manual
+review. No promises about real-world false-positive rate.
+
+---
+
 # Historical quality report — 0.4.0rc1 (published pre-release)
 
 This record applies to rc1 only; rc2 requires its own test and release evidence.
