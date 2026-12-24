@@ -22,6 +22,7 @@ RULES = {
     r.id: r for r in [
         Rule("KCA001", "high", "medium", "Potential hardcoded credential", "Move the credential into a secure secret store or environment variable; rotate any real exposed credential."),
         Rule("KCA002", "high", "high", "Potential embedded private key", "Remove private key material from source and rotate any real key."),
+        Rule("KCA005", "medium", "low", "Private-key boundary processing candidate", "Confirm the key body is supplied by an approved secret store and is never embedded or logged."),
         Rule("KCA101", "high", "medium", "Python dynamic code execution", "Trace the input trust boundary. Avoid eval/exec on untrusted data; controlled test fixtures still require review, not automatic suppression."),
         Rule("KCA102", "high", "high", "Python subprocess with shell=True", "Prefer an explicit argument list and shell=False; validate untrusted arguments."),
         Rule("KCA103", "high", "medium", "Unsafe Python deserialization", "Avoid loading untrusted pickle or unsafe YAML; choose a safe format and parser."),
@@ -41,6 +42,32 @@ SECRET = re.compile(
 PLACEHOLDER = re.compile(r"(?i)^(?:your[_-]|replace[_-]|example[_-]|dummy[_-]|fake[_-]|sample[_-]|placeholder|changeme|test[_-]|\$\{|<)")
 DOTENV_SECRET = re.compile(r"(?i)^\s*(?:export\s+)?(?:api[_-]?key|access[_-]?token|secret[_-]?key|client[_-]?secret|password|passwd|auth[_-]?token)\s*=\s*([^\s'\"#]{12,256})\s*(?:#.*)?$")
 KEY = re.compile(r"-----BEGIN (?:RSA |EC |DSA |OPENSSH |ENCRYPTED )?PRIVATE KEY-----")
+# Narrow shell idioms that manipulate PEM delimiters without a literal key body.
+# Everything else, including bare markers, malformed syntax and literal payloads,
+# retains the original high-severity candidate. This is not shell parsing.
+_PEM_KIND = r"(?:RSA |EC |DSA |OPENSSH |ENCRYPTED )?PRIVATE KEY"
+_PEM_SED = re.compile(
+    r"^\s*[A-Za-z_][A-Za-z0-9_]*=\$\(sed -e 's/-----BEGIN (?P<kind>"
+    + _PEM_KIND
+    + r")-----//' -e 's/-----END (?P=kind)-----//' [~./A-Za-z0-9_-]+"
+      r" \| tr -d ' \\n\\t'\)\s*$"
+)
+_PEM_ECHO = re.compile(
+    r"^\s*\{ echo '-----BEGIN (?P<kind>"
+    + _PEM_KIND
+    + r""")-----'; echo "\$[A-Za-z_][A-Za-z0-9_]*" \| fold -w [0-9]{1,3}; """
+      r"echo '-----END (?P=kind)-----'; \} > [~./A-Za-z0-9_-]+\s*$"
+)
+
+
+def private_key_rule(line: str, language: str) -> str:
+    if language in {"workflow", "config"} and (
+        _PEM_SED.fullmatch(line) or _PEM_ECHO.fullmatch(line)
+    ):
+        return "KCA005"
+    return "KCA002"
+
+
 JS_EVAL = re.compile(r"\b(?:eval|Function)\s*\(")
 JS_SHELL = re.compile(r"\b(?:child_process\s*\.\s*exec(?:Sync)?|execSync)\s*\(")
 RUST_UNSAFE = re.compile(r"\bunsafe\s*(?:\{|fn\b|impl\b|trait\b)")
@@ -64,7 +91,7 @@ def line_rules(text: str, language: str) -> Iterator[tuple[str, int]]:
             if match and looks_like_secret(match.group(1)):
                 yield "KCA001", number
         if KEY.search(line):
-            yield "KCA002", number
+            yield private_key_rule(line, language), number
         # These are lexical review candidates, not semantic vulnerability proofs.
         stripped = line.strip()
         if stripped.startswith(("//", "/*", "*", "#")):
