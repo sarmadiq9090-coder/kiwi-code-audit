@@ -1,3 +1,37 @@
+# Quality report — 0.6.2.dev0 integrated review candidate (unpublished)
+
+- PR #6 head 0d09cb37a4d90958ca4ffb670ca5bd5ccefe79d1: both hosted CI runs
+  51621953794 and 51621989606 completed successfully, 15/15 jobs each. These
+  are historical rc3 results, not CI evidence for this integration.
+- PR #3 head a346b951f07e3d1980f9624d8f655e06bc2dd7bf: all 99 local snapshot
+  file hashes matched GitHub. Integrated the two snapshots locally, resolved
+  conflicts explicitly, retained rc2/rc3 structure/paging/precision and the
+  current main CI workflow, including its existing Linux/Windows matrix.
+- Linux / Python 3.12.16 local integrated suite: 391/391 passed, including
+  live MCP stdio (13 tools). Reproducible wheel builds, RECORD, schemas and
+  clean install passed (390 passed, 1 optional MCP skip). SHA-256:
+  `0abcfac3ee5396470bd42571205c207564a96d094a28d42866f3edae42f0018d`.
+- OSV capacity: 307 synthetic distinct packages processed in seven mocked
+  batches; >1,000 rejected before network, partial batch failure incomplete.
+  Actual OSV and VirusTotal data queries are not performed. No files uploaded.
+- InstaFind preserved main/release snapshots: complete within scope using
+  max_findings=5000, 312 files each, 166,756/166,710 lines; 0 critical, 0 high,
+  1,394 medium (including two additional KCA303 candidates), 4 low; 307
+  declared dependency packages in both. No validated vulnerability claim.
+- Arrabha preserved corpus: 951 files, 300,369 lines, complete;
+  4 high KCA101 review candidates in test paths, 184 medium, 1,230 low,
+  0 critical. Structure read 884 Python files and observed 3 cycles.
+- Integrated self-scan (before OSV capacity-only change): 37 supported
+  files, 61 low candidates, no high/medium/critical, zero observed import cycles.
+
+Outstanding: hosted CI exact integration head, actual authorized current
+advisory database lookups, Windows signature and real antivirus evidence,
+additional project audits, labeled real-world accuracy benchmarks. No signed
+release or safety certification. PR #3 and PR #6 remain separate review
+records; this integrated candidate is proposed without merging or publishing.
+
+---
+
 # Quality report — 0.4.0rc3 candidate (unpublished)
 
 Starting point: published rc2 main commit 0557cd95a107f4d0c79f4112340a9547c932e6c1.
@@ -26,9 +60,118 @@ review. No promises about real-world false-positive rate.
 
 ---
 
-# Historical quality report — 0.4.0rc1 (published pre-release)
+# Quality report — 0.6.1.dev0 (unpublished maintenance candidate)
 
-This record applies to rc1 only; rc2 requires its own test and release evidence.
+- All 372 installed-wheel tests passed on Linux/Python 3.12.16, including
+  the existing MCP stdio test and five focused new history regressions.
+  No duplicate suite or additional scanner run was necessary.
+- Wheel SHA-256: `65febc435f37ca5584ed1c2701ca0266291d7ac9f8353ecb6714ca75c087aa71`.
+  Archive RECORD integrity, packaged schema resources and Python 3.10 grammar
+  checked. Actual Python 3.10, Windows and macOS runtime tests remain pending.
+- Static Python dependency graph is complete within the graph scope and
+  reports zero cycles. Shared metadata and canonical package identity
+  remove the previous deferred-import cycle.
+- Scheduled refresh behavior exercised against simulated OSV responses only.
+  Existing history is preserved; incomplete responses, dependency changes,
+  malformed history, concurrent refresh attempts and missing consent are
+  handled explicitly. No scheduler or live network query has been enabled.
+  The operator-managed history directory is trusted, not authenticated.
+- No actual final EXE, authenticode validation or real antivirus scan
+  performed. No claim of zero malware, production readiness or complete
+  implementation of all 100 tracked improvements.
+- Previous GitHub workflow bytes remain unchanged. No new GitHub write,
+  hosted CI execution, merge, tag, or release.
+
+---
+
+# Quality report — 0.6.0.dev0 (unpublished candidate)
+
+- Installed wheel on Linux / Python 3.12.16 with optional MCP SDK: all
+  367 tests passed, including actual MCP stdio. No unnecessary repeated
+  test suite or duplicate wheel build was required.
+- Wheel SHA-256: `41fb41e976c76b9715b427dfdd72da9b4fe83f4174c6985c4ba15fad6024eca8`.
+  Wheel RECORD and packaged schemas verified. Ten representative result
+  shapes passed Draft 2020-12 validation. Python 3.10 grammar compatibility
+  checked; native runtime evidence on other platforms remains outstanding.
+- Built-in self-scan: 34 supported files, complete within its limited scope;
+  60 low-severity review candidates and no medium/high/critical candidates.
+  Static Python graph: 27 files, 112 edges, one deferred-import cycle
+  involving evidence.py, insights.py and supply_chain.py. This is an
+  architectural follow-up, not an observed import failure.
+- Imported external scanner reports and antivirus evidence were tested
+  using controlled fixtures. No live OSV/VirusTotal queries, actual
+  ClamAV/Defender scan, Authenticode validation, external scanner engine
+  execution or signed final EXE verification took place. Local declared
+  evidence is not independently authenticated. A clean result is not
+  proof of security or authorization to publish.
+- OSV watch and literal rule-pack support are available by explicit operator
+  choice; no new recurring job or automatic remote installation enabled.
+- Existing CI workflow bytes remain unchanged. Previous PR #2 CI is not
+  evidence for this local candidate. Exact hosted CI, approval and actual
+  application-specific release evidence remain outstanding.
+- DEVELOPMENT_TRACKER.md records the 100 requested improvements with
+  conservative statuses: 12 local capabilities, 62 partial, 12 requiring
+  external evidence/approval, 14 open. No claim of universal completion.
+
+---
+
+# Quality report — 0.5.1.dev0 (unpublished candidate)
+
+- Linux/Python 3.12.16 with optional MCP SDK: 287/287 tests passed,
+  including real MCP stdio transport and 19 added antivirus-contract tests.
+  Existing optional SDK settings warning remains.
+- Two offline wheel builds are byte-identical, RECORD and all packaged
+  schema resources verified; a third wheel matches. Clean installation:
+  286 passed and one optional MCP test skipped. SHA256:
+  `9db97cd68031e9aaae7e818466fa49b17e81ac629bb8e50c2114feed89a0f814`.
+- Both insights schema copies match and five representative new/incomplete/
+  flagged/combined/previously compatible results pass Draft 2020-12
+  validation. Python 3.10 grammar check: 35 source/test files, not runtime
+  evidence on Python 3.10.
+- Built-in self-scan complete: 30 supported files, 45 low-severity candidates,
+  zero medium/high/critical within the limited scanner coverage. Static
+  graph: 23 Python files, 92 observed edges, zero cycles.
+- Antivirus invocation tested with simulated engine results and an actual
+  benign synthetic process for its invocation contract. ClamAV is not
+  installed in this development environment. No real antivirus detection,
+  live VirusTotal/OSV lookup, Authenticode verification or final signed EXE
+  scan was performed. The candidate supplies functionality, not proof of
+  zero malware.
+- Existing CI workflow remains unchanged. The preceding GitHub PR #2 head
+  has one 17/17 successful run and one 16/17 run with a cancelled macOS 3.10
+  job (read-only observation). Neither is hosted CI for this candidate.
+  No GitHub mutation, merge, tag or release was performed.
+
+---
+
+# Quality report — 0.5.0.dev0 (unpublished candidate)
+
+- Linux/Python 3.12.16 with optional MCP SDK: 268/268 tests passed, including
+  actual stdio transport; 39 more tests than the preceding 0.4.0rc1 candidate.
+  The existing SDK Pydantic settings warning remains.
+- Two offline wheel builds byte-identical, RECORD and packaged schemas
+  validated. Fresh dependency-free install: 267 passed, one optional MCP
+  test intentionally skipped. SHA256:
+  `1a2735d7631dc0cc13410fa7e628ea95cd3b777ea5f85999628254e51267686a`.
+- Draft 2020-12 insights schema validated against ten representative new and
+  existing result documents, including missing/hash-mismatch evidence.
+  Source/test grammar compatible with Python 3.10 (33 files); this is not an
+  actual Python 3.10 runtime test.
+- Built-in package self-scan complete (29 supported files): 43 low-severity
+  review candidates, zero medium/high/critical within scanner coverage.
+  Static Python graph has no observed cycles. These checks are not a
+  certification of security.
+- EXE checks use synthetic PE fixtures only. OSV and VirusTotal service calls
+  use mocked responses. No real malware scan, Windows signature validation,
+  signed final EXE, external service availability or authenticated evidence
+  was tested. Inactive security workflow YAML and full action pins checked;
+  existing CI workflow unchanged; hosted CI has not run for this candidate.
+- Security evidence is advisory, never release authorization. No GitHub
+  writes, merge, tag, or release performed for this development candidate.
+
+---
+
+# Historical quality report — 0.4.0rc1 (published pre-release)
 
 - 229/229 local tests passed on Linux / Python 3.12.16, including live MCP stdio.
   This is 60 more tests than the verified v0.3.0 base and 20 more than dev0.

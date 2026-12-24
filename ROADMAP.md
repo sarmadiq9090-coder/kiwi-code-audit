@@ -52,3 +52,31 @@ and budget tests. Nested JUnit aggregate validation and seeded graph/interval
 probes are included. Full ecosystem range resolution, authenticated/up-to-date
 OSV databases, installed-license verification and exhaustive fuzz/mutation
 testing remain future work. Hosted CI for this candidate is required.
+
+## 0.5.0.dev0 (unpublished)
+
+Implemented: bounded Python input-flow rules, exact-hash reputation, explicit
+online OSV lookup, PE preflight, local candidate snapshot verification, CodeQL
+severity mapping and GitHub alert evidence review. Remaining: live service
+validation under permitted credentials, full installed dependency graph,
+cross-language/global taint analysis, authenticated CI/security evidence,
+fuzz/mutation and precision benchmarks, Windows antivirus and Authenticode
+verification using actual signed release binaries, multi-platform hosted CI
+and approved publishing. No preflight result certifies absence of malware.
+
+## 0.5.1.dev0
+
+Local ClamAV invocation and evidence cross-checking are implemented. Validate
+the actual scanner on an isolated machine with a current official database,
+actual final release artifacts and independent antivirus/Authenticode checks.
+Run hosted CI for the exact new commit before considering a release.
+
+## 0.6.0.dev0
+
+See DEVELOPMENT_TRACKER.md for the 100-item backlog. The priority development
+candidate implements new local code, update, dependency and release-review
+capabilities. External engines, Windows scans, actual-device tests, hosted CI,
+signed provenance, independent benchmarks and portfolio rollout remain
+separate evidence or authorization requirements. Avoid redundant testing:
+use focused regression tests for meaningful changes, a final suite, and
+platform/external validation only where needed.

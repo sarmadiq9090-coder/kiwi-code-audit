@@ -146,6 +146,8 @@ def main(argv=None):
         p.add_argument("--output",type=Path)
         if name in {"plan","release"}:
             p.add_argument("--profile",choices=["generic",*PROFILES],default="generic")
+        if name=="plan":
+            p.add_argument("--phase",choices=("quick","standard","release"),default="standard")
         if name in {"review","changes"}:
             p.add_argument("--max-groups",type=int,default=15)
             p.add_argument("--max-locations",type=int,default=3)
@@ -167,7 +169,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         if args.command=="plan":
-            plan = plan_project(args.root,args.profile)
+            plan = plan_project(args.root,args.profile,args.phase)
             result = {"schema_version":"plan-1","tool_version":__version__,"result":"review" if plan["inventory_complete"] else "incomplete","plan":plan}
         elif args.command in {"review","changes"}:
             paths = None

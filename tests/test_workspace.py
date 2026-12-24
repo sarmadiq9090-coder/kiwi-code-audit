@@ -54,7 +54,7 @@ class WorkspaceTests(unittest.TestCase):
         # Generated directory is ignored.
         self.write("node_modules/main.go","package main")
         p = plan_project(self.project,"arrabha")
-        self.assertEqual(set(p["recommended_engines"]),{"gitleaks","ruff","bandit","eslint","clippy","dotnet","osv"})
+        self.assertEqual(set(p["recommended_engines"]),{"gitleaks","ruff","bandit","eslint","clippy","dotnet","osv","trivy","syft","grype"})
         self.assertIn("translation_roundtrip",p["required_checks"])
         self.assertNotIn("go",p["languages"])
 

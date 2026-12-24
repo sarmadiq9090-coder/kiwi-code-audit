@@ -255,6 +255,9 @@ RULES.update({r.id:r for r in (
     Rule("KCA112","low","high","Python bare exception handler","Catch explicit exceptions or document and re-raise unexpected failures."),
     Rule("KCA113","medium","high","Python duplicate literal dictionary key","Remove the duplicate entry or confirm that the overwrite is intentional."),
     Rule("KCA114","low","medium","Blocking sleep directly inside async function","Use an asynchronous sleep or explicitly move blocking work off the event loop."),
+    Rule("KCA115","high","medium","Local input reaches SQL execution candidate","Use parameterized queries and verify the database API; never construct SQL from untrusted input."),
+    Rule("KCA116","high","medium","Local input reaches shell execution candidate","Avoid shell execution and validate an explicit argument list."),
+    Rule("KCA117","high","medium","Local input reaches dynamic execution candidate","Do not execute input as code; use a constrained parser or explicit dispatch."),
     Rule("KCA901","medium","low","Android cleartext traffic enabled candidate","Review the manifest or network security configuration; prefer encrypted transport."),
     Rule("KCA902","medium","low","Android unconditional backup enabled candidate","Review backup and data extraction rules for sensitive application data."),
     Rule("KCA903","medium","low","Kotlin WebView JavaScript enabled candidate","Review trusted content, URL allowlists and JavaScript bridges before enabling scripts."),
@@ -297,6 +300,8 @@ def local_python_quality(tree: ast.AST) -> Iterator[tuple[str,int]]:
 def extended_python_rules(tree: ast.AST) -> Iterator[tuple[str, int]]:
     yield from python_rules(tree)
     yield from local_python_quality(tree)
+    from .taint import local_taint_rules
+    yield from local_taint_rules(tree)
     aliases: dict[str, str] = {}
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
@@ -333,3 +338,54 @@ def extended_python_rules(tree: ast.AST) -> Iterator[tuple[str, int]]:
             k.arg == "filter" and isinstance(k.value, ast.Constant) and k.value.value == "data" for k in node.keywords
         ):
             yield "KCA109", node.lineno
+
+# Scope-limited defensive review candidates for more FastKiwi stacks.
+_MORE_RULES = (
+    Rule("KCA118","medium","medium","Local input reaches HTTP request candidate","Restrict destinations, schemes and redirects; verify network trust boundaries."),
+    Rule("KCA119","medium","medium","Local input reaches file operation candidate","Constrain resolved paths to an approved root and validate authorization."),
+    Rule("KCA120","high","medium","Local input reaches template or trusted HTML constructor","Keep templates fixed and pass untrusted values as escaped data."),
+    Rule("KCA121","high","medium","Local input reaches unsafe deserialization candidate","Use a constrained data format and avoid executable deserialization."),
+    Rule("KCA205","medium","medium","Potential wildcard postMessage destination","Set an expected origin and review message trust boundaries."),
+    Rule("KCA206","high","medium","Electron Node integration enabled candidate","Disable Node integration for untrusted renderers and review IPC."),
+    Rule("KCA207","high","medium","Electron context isolation disabled candidate","Enable context isolation and expose narrowly scoped preload APIs."),
+    Rule("KCA208","high","medium","Electron web security disabled candidate","Keep browser security enforcement enabled."),
+    Rule("KCA209","medium","low","React trusted HTML insertion candidate","Validate escaping or approved sanitization of HTML inputs."),
+    Rule("KCA303","medium","low","Rust shell command construction candidate","Validate command and arguments and avoid unnecessary shell interpretation."),
+    Rule("KCA404","medium","low","C# shell execution setting candidate","Review command selection and user-controlled arguments."),
+    Rule("KCA405","medium","low","C# concatenated SQL construction candidate","Use parameters and verify actual SQL data flow."),
+    Rule("KCA504","high","medium","Untrusted GitHub expression in inline run candidate","Pass event values through environment variables and safely quoted arguments."),
+    Rule("KCA602","high","high","Go TLS validation disabled candidate","Keep TLS certificate and hostname verification enabled."),
+    Rule("KCA603","medium","low","Go trusted template content candidate","Review origin of trusted HTML and script values."),
+    Rule("KCA702","medium","low","Java object deserialization candidate","Avoid deserializing untrusted object streams and review filtering."),
+    Rule("KCA802","medium","medium","Docker network content piped to shell candidate","Download a reviewed pinned artifact and verify integrity before use."),
+    Rule("KCA904","low","low","Android exported component candidate","Review permission and intent authorization requirements."),
+    Rule("KCA905","medium","medium","Kotlin WebView file URL access enabled candidate","Restrict file access and review trusted content and origins."),
+    Rule("KCA1001","medium","medium","C/C++ unbounded string operation candidate","Use bounded appropriate interfaces and validate destination capacity."),
+    Rule("KCA1002","medium","medium","C/C++ shell invocation candidate","Review command argument trust and avoid shell interpretation."),
+    Rule("KCA1101","high","medium","Dart TLS acceptance callback candidate","Require trusted certificate verification."),
+    Rule("KCA1201","medium","medium","PHP object deserialization candidate","Avoid unserializing untrusted input; use a constrained data format."),
+    Rule("KCA1202","medium","medium","PHP shell command candidate","Review input handling and prefer explicit safe arguments."),
+    Rule("KCA1301","medium","medium","Ruby object deserialization candidate","Avoid loading untrusted serialized Ruby objects."),
+)
+RULES.update({r.id:r for r in _MORE_RULES})
+def _extend_language(name, rows):
+    _NEW_LEXICAL[name]=_NEW_LEXICAL.get(name,())+tuple((i,re.compile(p)) for i,p in rows)
+_extend_language("javascript",(
+    ("KCA205",r"""\.postMessage\s*\([^\n]{0,180},\s*['"]\*['"]\s*\)"""),
+    ("KCA206",r"\bnodeIntegration\s*:\s*true\b"),
+    ("KCA207",r"\bcontextIsolation\s*:\s*false\b"),
+    ("KCA208",r"\bwebSecurity\s*:\s*false\b"),
+    ("KCA209",r"\bdangerouslySetInnerHTML\s*="),
+))
+_extend_language("rust",(("KCA303",r'\bCommand::new\s*\(\s*"(?:sh|bash|cmd|powershell|pwsh)"'),))
+_extend_language("csharp",(("KCA404",r"\bUseShellExecute\s*=\s*true\b"),("KCA405",r'\b(?:SqlCommand|NpgsqlCommand)\s*\(\s*(?:\$"|@"[^"]*"\s*\+|"[^"]*"\s*\+)')))
+_extend_language("workflow",(("KCA504",r"^\s*(?:-\s*)?run:\s+[^\n]{0,512}\$\{\{\s*github\.event\.(?:issue|pull_request|comment|discussion|review)\."),))
+_extend_language("go",(("KCA602",r"\bInsecureSkipVerify\s*:\s*true\b"),("KCA603",r"\btemplate\.(?:HTML|JS|URL)\s*\(")))
+_extend_language("java",(("KCA702",r"\bnew\s+ObjectInputStream\s*\("),))
+_extend_language("dockerfile",(("KCA802",r"(?i)^\s*RUN\s+[^\n]{0,512}\b(?:curl|wget)\b[^\n]{0,512}\|\s*(?:sh|bash)\b"),))
+_extend_language("android_manifest",(("KCA904",r'android:exported\s*=\s*"true"'),))
+_extend_language("kotlin",(("KCA905",r"\b(?:allowUniversalAccessFromFileURLs|allowFileAccessFromFileURLs)\s*=\s*true\b"),))
+_extend_language("cpp",(("KCA1001",r"\b(?:gets|strcpy|strcat|sprintf)\s*\("),("KCA1002",r"\b(?:system|popen)\s*\(")))
+_extend_language("dart",(("KCA1101",r"\bbadCertificateCallback\s*=\s*[^\n]{0,150}(?:=>\s*true\b|return\s+true\b)"),))
+_extend_language("php",(("KCA1201",r"\bunserialize\s*\("),("KCA1202",r"\b(?:shell_exec|passthru|system)\s*\(")))
+_extend_language("ruby",(("KCA1301",r"\bMarshal\s*\.\s*(?:load|restore)\s*\("),))

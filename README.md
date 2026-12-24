@@ -1,10 +1,10 @@
-# Kiwi Code Audit 0.4.0 development candidate
+# Kiwi Code Audit 0.6.0 development candidate
 
 **A bounded, read-only code review and quality-gate orchestrator for developers, CI pipelines, and AI coding agents.**
 
-Kiwi Code Audit is a component of the proposed FastKiwi DevTools collection. It provides 35 independently implemented review rules, a common report format, explicit policy gates, regression comparisons, ten external import formats, offline dashboards, and a restricted optional MCP server. The core requires Python 3.10+ and has no runtime dependencies.
+Kiwi Code Audit is a component of the proposed FastKiwi DevTools collection. It provides 64 independently implemented review rules, a common report format, explicit policy gates, regression comparisons, ten external import formats, offline dashboards, and a restricted optional MCP server. The core requires Python 3.10+ and has no runtime dependencies.
 
-> **Status:** development release. A passing policy is not evidence that a repository has no vulnerabilities. Built-in lexical checks have limited semantic accuracy. External reports are imported, not independently authenticated or executed.
+> **Status:** unpublished development candidate. A passing policy is not evidence that a repository has no vulnerabilities. Built-in lexical checks have limited semantic accuracy. External reports are imported, not independently authenticated or executed.
 
 ## Installation
 
@@ -15,16 +15,22 @@ kiwi-code-audit --version
 ```
 From the bundled wheel:
 ```sh
-python -m pip install kiwi_code_audit-0.4.0rc2-py3-none-any.whl
+python -m pip install kiwi_code_audit-0.6.2.dev0-py3-none-any.whl
 ```
 
 ## Workspace and AI-agent integration
+
+**0.6.2.dev0 (unpublished integration candidate):** combines the independently reviewed rc3 precision/coverage changes with the 0.6.1 development security and advisory features. No merged release or live security certification.
 
 **0.4.0rc3 (unpublished candidate):** narrow PEM-boundary processing review and advisory Rust vendor/test/other path hints; all other private-key markers retain high severity. This is not a semantic shell or Rust analysis, and no finding is validated solely by its path.
 
 **0.4.0rc2:** larger bounded Python structure and findings-page budgets, explicit byte-limit diagnostics, configurable CLI structure budgets, conservative empty-HTML-clear precision and contextual review guidance. No test or hash finding is automatically suppressed.
 
-**0.4.0rc1 (published pre-release):** static Python dependency graph and reverse-impact review, four declared dependency formats, a declaration-only CycloneDX SBOM, explicit JUnit/Cobertura/LCOV evidence, model-friendly bounded finding pages, GitLab Code Quality export, doctor and advisory line-move hints. Seven additional local rules and three profiles. The candidate also supports explicitly selected local OSV records with exact/SemVer matching, and a limited declared-license allowlist review. See [INSIGHTS.md](INSIGHTS.md). These are advisory capabilities; they never replace build, security or release gates.
+**0.6.0.dev0 (unpublished):** expanded local security candidates and declaration formats; release-directory SHA-256 evidence review; local Grype, Trivy and CycloneDX report import; comparison of exact dependency snapshots; digest-pinned data-only rule packs; opt-in OSV refresh and advisory comparisons; offline HTML insight reports. See [SECURITY_REVIEW.md](SECURITY_REVIEW.md), [UPDATE_POLICY.md](UPDATE_POLICY.md) and [DEVELOPMENT_TRACKER.md](DEVELOPMENT_TRACKER.md). Windows exporter examples and external engines require independent runtime verification.
+
+**0.5.1.dev0 (unpublished security development):** opt-in local ClamAV scanning of an exact artifact snapshot, integrated with EXE preflight and fail-closed scanner evidence. Prior 0.5.0 development adds bounded local input-flow checks, CodeQL security severity, explicit local GitHub alert review, opt-in OSV querybatch, VirusTotal SHA-256 reputation, PE executable preflight and read-only candidate snapshot verification. See [SECURITY_REVIEW.md](SECURITY_REVIEW.md). No automated upload, target-program execution, or release authorization. Trusted external analyzers require explicit opt-in.
+
+**0.4.0rc1 (preceding release candidate):** static Python dependency graph and reverse-impact review, four declared dependency formats, a declaration-only CycloneDX SBOM, explicit JUnit/Cobertura/LCOV evidence, model-friendly bounded finding pages, GitLab Code Quality export, doctor and advisory line-move hints. Seven additional local rules and three profiles. The candidate also supports explicitly selected local OSV records with exact/SemVer matching, and a limited declared-license allowlist review. See [INSIGHTS.md](INSIGHTS.md). These are advisory capabilities; they never replace build, security or release gates.
 
 Version 0.3.0 adds stack discovery, compact repair tasks, changed-file review, opt-in static analyzer execution on bounded source copies, product-specific release gates and an offline portfolio dashboard. The CLI also exports Reviewdog RDJSON. See [WORKSPACE.md](WORKSPACE.md) for usage, mandatory safety boundaries, and example manifests.
 
@@ -124,7 +130,7 @@ Configure a local client:
 }
 ```
 
-Use the virtual environment's Windows interpreter path on Windows. The local stdio server exposes ten tools: `audit_project`, `audit_projects` (up to five), `list_rules`, `plan_project`, `review_compact`, `review_changes`, `analyze_structure`, `impacted_files`, `audit_page`, and `inventory_dependencies`. Projects must be explicit relative directories below the configured root. Traversal, symlinks and junctions in project path components are denied. MCP uses smaller response/scan budgets and cannot import arbitrary report files, write files or override suppression/baseline policies.
+Use the virtual environment's Windows interpreter path on Windows. The local stdio server exposes thirteen tools: `audit_project`, `audit_projects` (up to five), `list_rules`, `plan_project`, `review_compact`, `review_changes`, `analyze_structure`, `impacted_files`, `audit_page`, `inventory_dependencies`,  `verify_candidate_snapshots`, `compare_dependency_snapshots`, and `review_project_health`. Projects must be explicit relative directories below the configured root. Traversal, symlinks and junctions in project path components are denied. MCP uses smaller response/scan budgets and cannot import arbitrary report files, write files or override suppression/baseline policies.
 
 ## Real-project calibration and testing
 
@@ -138,3 +144,7 @@ python -m unittest discover -s tests -v
 A multi-platform GitHub Actions test definition is included, with seven pinned or runner-provided analyzer probes on generated fixtures, three production static-runner probes, Reviewdog parser verification, deterministic wheel/RECORD verification and Chromium layout checks. See the current GitHub Actions run for hosted results. The standalone probes execute only self-generated test fixtures, and are not part of the production scanner. See QUALITY.md, UPSTREAM_VERIFICATION.md, COMPETITIVE_REVIEW.md and ROADMAP.md.
 
 MIT license. No third-party source or rule packs were imported.
+
+### Recurring advisory checks
+
+Use `kiwi-code-audit-insights osv-refresh PROJECT --history-dir TRUSTED_DIRECTORY --allow-network` with an explicitly approved scheduler. It saves each report outside the project, reuses only a complete baseline, flags changed inventories and never downloads executable updates. See [UPDATE_POLICY.md](UPDATE_POLICY.md).

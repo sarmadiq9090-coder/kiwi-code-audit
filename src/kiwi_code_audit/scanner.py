@@ -15,7 +15,7 @@ from . import __version__
 from .rules import SEVERITIES, RULES, extended_line_rules, extended_python_rules
 from .paths import safe_read, read_under, is_link, normalize_path
 
-EXTENSIONS = {".py": "python", ".js": "javascript", ".jsx": "javascript", ".mjs": "javascript", ".cjs": "javascript", ".ts": "javascript", ".tsx": "javascript", ".rs": "rust", ".cs": "csharp", ".json": "config", ".toml": "config", ".ini": "config", ".yaml": "config", ".yml": "config", ".env": "config", ".go": "go", ".java": "java", ".kt": "kotlin", ".kts": "kotlin", ".gradle": "config", ".sh": "config", ".ps1": "config", ".xml": "config", ".csproj": "config", ".props": "config", ".targets": "config"}
+EXTENSIONS = {".py": "python", ".js": "javascript", ".jsx": "javascript", ".mjs": "javascript", ".cjs": "javascript", ".ts": "javascript", ".tsx": "javascript", ".rs": "rust", ".cs": "csharp", ".c":"cpp", ".h":"cpp", ".cpp":"cpp", ".cc":"cpp", ".cxx":"cpp", ".hpp":"cpp", ".dart":"dart", ".php":"php", ".rb":"ruby", ".swift":"swift", ".json": "config", ".toml": "config", ".ini": "config", ".yaml": "config", ".yml": "config", ".env": "config", ".go": "go", ".java": "java", ".kt": "kotlin", ".kts": "kotlin", ".gradle": "config", ".sh": "config", ".ps1": "config", ".xml": "config", ".csproj": "config", ".props": "config", ".targets": "config"}
 IGNORED = {".git", ".hg", ".svn", ".venv", "venv", "node_modules", "target", "bin", "obj", "dist", "build", "__pycache__", ".pytest_cache", ".mypy_cache", "coverage", ".idea"}
 
 
@@ -37,7 +37,7 @@ class Limits:
 def language_for(relative: Path) -> str | None:
     if relative.name.lower() == "dockerfile" or relative.name.lower().startswith("dockerfile."):
         return "dockerfile"
-    if relative.name in {"requirements.txt", "Cargo.lock", "Gemfile", "Pipfile", "poetry.lock", "uv.lock", "go.sum"}:
+    if relative.name in {"requirements.txt", "Cargo.lock", "Gemfile", "Pipfile", "poetry.lock", "uv.lock", "Pipfile.lock","composer.lock","pubspec.lock","conan.lock","go.mod","go.sum"}:
         return "config"
     if relative.name == ".env" or relative.name.startswith(".env."):
         return "dotenv"

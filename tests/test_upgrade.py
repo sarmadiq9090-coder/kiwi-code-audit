@@ -36,7 +36,7 @@ class Upgrade(unittest.TestCase):
         return {"ruleId":"x","locations":[{"physicalLocation":{"artifactLocation":{"uri":uri},"region":{"startLine":2}}}]}
 
     def test_rule_catalog(self):
-        self.assertEqual(len(RULES), 36)
+        self.assertEqual(len(RULES), 64)
     def test_provider_token(self):
         token = "ghp_" + "xY3a" * 10
         self.put("a.py", "x = " + repr(token))
@@ -303,6 +303,6 @@ class Upgrade(unittest.TestCase):
     def test_cli_catalog(self):
         run=subprocess.run([sys.executable,"-m","kiwi_code_audit","--list-rules","--format","json"],capture_output=True,text=True)
         self.assertEqual(run.returncode,0)
-        self.assertEqual(len(json.loads(run.stdout)),36)
+        self.assertEqual(len(json.loads(run.stdout)),64)
 
 if __name__=="__main__": unittest.main()
