@@ -53,6 +53,14 @@ class MCPIntegration(unittest.TestCase):
                         self.assertFalse(actual.structuredContent["release_eligible"])
                         denied = await session.call_tool(name,{**arguments,"project":"../"})
                         self.assertFalse(denied.structuredContent["complete"])
+                    (root/"large").mkdir()
+                    (root/"large"/"a.py").write_text("eval(x)\n"*320,encoding="utf-8")
+                    page = await session.call_tool("audit_page", {"project":"large"})
+                    self.assertTrue(page.structuredContent["complete"])
+                    self.assertEqual(page.structuredContent["total"],320)
+                    continuation = await session.call_tool("audit_page", {"project":"large","offset":300,
+                        "expected_snapshot":page.structuredContent["snapshot"]})
+                    self.assertEqual(len(continuation.structuredContent["items"]),20)
                     denial = await session.call_tool("audit_project", {"project": "../"})
                     self.assertEqual(denial.structuredContent["result"], "incomplete")
 

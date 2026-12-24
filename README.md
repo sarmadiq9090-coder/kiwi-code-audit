@@ -15,12 +15,14 @@ kiwi-code-audit --version
 ```
 From the bundled wheel:
 ```sh
-python -m pip install kiwi_code_audit-0.4.0rc1-py3-none-any.whl
+python -m pip install kiwi_code_audit-0.4.0rc2-py3-none-any.whl
 ```
 
 ## Workspace and AI-agent integration
 
-**0.4.0rc1 (release candidate, not published):** static Python dependency graph and reverse-impact review, four declared dependency formats, a declaration-only CycloneDX SBOM, explicit JUnit/Cobertura/LCOV evidence, model-friendly bounded finding pages, GitLab Code Quality export, doctor and advisory line-move hints. Seven additional local rules and three profiles. The candidate also supports explicitly selected local OSV records with exact/SemVer matching, and a limited declared-license allowlist review. See [INSIGHTS.md](INSIGHTS.md). These are advisory capabilities; they never replace build, security or release gates.
+**0.4.0rc2 (candidate):** larger bounded Python structure and findings-page budgets, explicit byte-limit diagnostics, configurable CLI structure budgets, conservative empty-HTML-clear precision and contextual review guidance. No test or hash finding is automatically suppressed.
+
+**0.4.0rc1 (published pre-release):** static Python dependency graph and reverse-impact review, four declared dependency formats, a declaration-only CycloneDX SBOM, explicit JUnit/Cobertura/LCOV evidence, model-friendly bounded finding pages, GitLab Code Quality export, doctor and advisory line-move hints. Seven additional local rules and three profiles. The candidate also supports explicitly selected local OSV records with exact/SemVer matching, and a limited declared-license allowlist review. See [INSIGHTS.md](INSIGHTS.md). These are advisory capabilities; they never replace build, security or release gates.
 
 Version 0.3.0 adds stack discovery, compact repair tasks, changed-file review, opt-in static analyzer execution on bounded source copies, product-specific release gates and an offline portfolio dashboard. The CLI also exports Reviewdog RDJSON. See [WORKSPACE.md](WORKSPACE.md) for usage, mandatory safety boundaries, and example manifests.
 

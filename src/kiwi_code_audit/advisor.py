@@ -1,17 +1,27 @@
 """Compact, machine-readable review tasks without arbitrary source text."""
 from __future__ import annotations
 from collections import defaultdict
+from pathlib import PurePosixPath
 from .rules import RULES
 from .scanner import SEVERITIES
 
 VERIFY = {
     "KCA001": "Confirm whether a real credential was exposed; rotate it if needed and re-run secret scanning.",
     "KCA002": "Verify no private key material remains in shared source; rotate any exposed real key.",
+    "KCA101": "Review the origin of every executed string and add a regression test for untrusted inputs; trusted fixtures need explicit reviewed policy, not a blanket exemption.",
+    "KCA108": "Verify every reviewed digest is non-security-sensitive or uses a modern algorithm; distinguish identifiers from trust checks.",
+    "KCA203": "Trace untrusted values through markup creation; test escaping and context-specific rendering before accepting the candidate.",
     "KCA102": "Add a regression test for untrusted command arguments and re-run the Python security scan.",
     "KCA110": "Test behavior on all important branches before and after refactoring.",
     "KCA501": "Verify the pinned commit belongs to the reviewed upstream release and re-run CI.",
     "KCA502": "Verify CI succeeds with only the minimum reviewed permissions.",
 }
+
+
+def test_location(path: str) -> bool:
+    """A path hint only; a test filename never establishes a trust boundary."""
+    p = PurePosixPath(path)
+    return "tests" in p.parts[:-1] or p.name.startswith("test_") or p.name.endswith("_test.py")
 
 
 def compact_review(report: dict, max_groups: int = 15, max_locations: int = 3) -> dict:
@@ -26,14 +36,20 @@ def compact_review(report: dict, max_groups: int = 15, max_locations: int = 3) -
     ordered = sorted(groups.items(), key=lambda row: (-max(SEVERITIES[f["severity"]] for f in row[1]), -len(row[1]), row[0]))
     tasks = []
     for (rule_id, source), rows in ordered[:max_groups]:
-        ranked = sorted(rows, key=lambda f: (-SEVERITIES[f["severity"]], f["path"], f["line"]))
+        ranked = sorted(rows, key=lambda f: (-SEVERITIES[f["severity"]],
+                         source == "kiwi" and rule_id == "KCA101" and test_location(f["path"]),
+                         f["path"], f["line"]))
         rule = RULES.get(rule_id) if source == "kiwi" else None
+        action = rule.remediation if rule else "Confirm the diagnostic at its source location and make a minimal reviewed fix."
+        if source == "kiwi" and rule_id == "KCA101":
+            test_count = sum(test_location(f["path"]) for f in rows)
+            action += f" Test-path candidates: {test_count}/{len(rows)}. Path context is advisory; all findings and gate severity remain unchanged."
         tasks.append({"rule": rule_id, "engine": source, "severity": ranked[0]["severity"],
                       "confidence": ranked[0]["confidence"], "occurrences": len(rows),
                       "locations": [{k:f[k] for k in ("path","line","fingerprint")} for f in ranked[:max_locations]],
                       "omitted_locations": max(0, len(rows)-max_locations),
                       "review": rule.title if rule else "Review imported diagnostic using authoritative engine documentation.",
-                      "suggested_action": rule.remediation if rule else "Confirm the diagnostic at its source location and make a minimal reviewed fix.",
+                      "suggested_action": action,
                       "verify": VERIFY.get(rule_id, "Run a focused regression test and repeat the full audit with the same policy.")})
     return {"schema_version":"advisor-1", "scan_mode":report.get("scope",{}).get("scan_mode","full"),
             "audit_result": report.get("result","incomplete"), "audit_complete": report.get("complete",False),

@@ -22,7 +22,7 @@ RULES = {
     r.id: r for r in [
         Rule("KCA001", "high", "medium", "Potential hardcoded credential", "Move the credential into a secure secret store or environment variable; rotate any real exposed credential."),
         Rule("KCA002", "high", "high", "Potential embedded private key", "Remove private key material from source and rotate any real key."),
-        Rule("KCA101", "high", "medium", "Python dynamic code execution", "Avoid eval/exec on untrusted data; use a constrained parser or explicit operations."),
+        Rule("KCA101", "high", "medium", "Python dynamic code execution", "Trace the input trust boundary. Avoid eval/exec on untrusted data; controlled test fixtures still require review, not automatic suppression."),
         Rule("KCA102", "high", "high", "Python subprocess with shell=True", "Prefer an explicit argument list and shell=False; validate untrusted arguments."),
         Rule("KCA103", "high", "medium", "Unsafe Python deserialization", "Avoid loading untrusted pickle or unsafe YAML; choose a safe format and parser."),
         Rule("KCA201", "high", "medium", "JavaScript dynamic code evaluation", "Avoid eval and Function with untrusted strings; use safe parsing or explicit dispatch."),
@@ -135,10 +135,10 @@ _ADDITIONAL = [
     Rule("KCA105", "high", "medium", "Python shell execution", "Avoid using shell commands with untrusted values; prefer a fixed executable and explicit argument list."),
     Rule("KCA106", "high", "high", "Python TLS verification disabled", "Require certificate verification and configure an appropriate trusted CA."),
     Rule("KCA107", "medium", "high", "Python insecure temporary file name", "Use a securely created temporary file or directory."),
-    Rule("KCA108", "medium", "medium", "Python legacy hash function", "For security-sensitive uses select a modern supported algorithm. Review non-security checksum uses separately."),
+    Rule("KCA108", "medium", "medium", "Python legacy hash function", "Trace whether the digest protects integrity or authentication. Use a modern algorithm for security; document verified cache or identifier uses with usedforsecurity=False where supported."),
     Rule("KCA109", "medium", "medium", "Python archive extraction candidate", "Review extraction boundaries, Python version, and use a safe extraction filter for untrusted archives."),
     Rule("KCA110", "low", "medium", "Complex Python function", "Review decomposition and add tests for important branches; complexity is an estimate."),
-    Rule("KCA203", "medium", "low", "JavaScript HTML injection candidate", "Review whether HTML originates from untrusted input; prefer safe DOM APIs or effective sanitization."),
+    Rule("KCA203", "medium", "low", "JavaScript HTML injection candidate", "Trace whether HTML originates from untrusted input; prefer textContent or effective context-specific sanitization. An escaping function name alone is not proof of safety."),
     Rule("KCA204", "high", "medium", "JavaScript TLS verification disabled", "Keep TLS certificate checks enabled and configure an appropriate CA."),
     Rule("KCA302", "medium", "medium", "Rust transmute candidate", "Review validity, alignment, lifetime and safety invariants; prefer safe conversion."),
     Rule("KCA403", "medium", "medium", "C# legacy hash function", "Review security-sensitive uses and migrate to a modern algorithm where applicable."),
@@ -160,6 +160,10 @@ _NEW_LEXICAL = {
     "go": (("KCA601", re.compile(r'\bexec\.Command(?:Context)?\s*\([^\n]{0,100}?"(?:sh|bash|cmd|powershell|pwsh)"\s*,')),),
     "java": (("KCA701", re.compile(r"\bRuntime\s*\.\s*getRuntime\s*\(\s*\)\s*\.\s*exec\s*\(")),),
 }
+# A standalone assignment of an empty literal cannot introduce HTML markup.
+# Require a simple receiver and explicit statement terminator: concatenation,
+# templates, multiple statements and ambiguous syntax stay review candidates.
+_EMPTY_HTML_CLEAR = re.compile(r"""^\s*[A-Za-z_$][\w$]*\.innerHTML\s*=\s*(?:''|"")\s*;\s*$""")
 _FROM = re.compile(r"(?i)^\s*FROM\s+(?:--platform=\S+\s+)?([^\s#]+)")
 
 
@@ -176,6 +180,8 @@ def extended_line_rules(text: str, language: str) -> Iterator[tuple[str, int]]:
             continue
         for rid, pattern in _NEW_LEXICAL.get(language, ()):
             if pattern.search(line):
+                if rid == "KCA203" and _EMPTY_HTML_CLEAR.fullmatch(line):
+                    continue
                 yield rid, number
         if language == "dockerfile":
             match = _FROM.match(line)

@@ -87,6 +87,18 @@ class WorkspaceTests(unittest.TestCase):
         self.assertEqual(r["result"],"review")
         self.assertEqual(r["advisor"]["tasks"][0]["rule"],"KCA101")
 
+    def test_test_location_context_does_not_suppress(self):
+        self.write("tests/test_dynamic.py","eval(x)")
+        self.write("z_runtime.py","exec(x)")
+        report = apply_policy(scan_project(self.project),{})
+        self.assertEqual(report["result"],"fail")
+        self.assertEqual(report["summary"]["high"],2)
+        task = next(t for t in compact_review(report)["tasks"] if t["rule"]=="KCA101")
+        self.assertEqual(task["severity"],"high")
+        self.assertEqual(task["occurrences"],2)
+        self.assertEqual(task["locations"][0]["path"],"z_runtime.py")
+        self.assertIn("Test-path candidates: 1/2",task["suggested_action"])
+
     def test_incremental_no_baseline_or_release_pass(self):
         r = apply_policy(scan_project(self.project,selected_paths=("ok.py",)),{})
         self.assertFalse(r["complete"])

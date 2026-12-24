@@ -8,7 +8,21 @@ from pathlib import Path
 from .adapters import read_json
 from .evidence import dependencies, quality, cyclonedx
 from .supply_chain import review_advisories, review_licenses
-from .insights import doctor, envelope, findings_page, impact, relocation_review, structure
+from .insights import STRUCTURE_LIMITS, STRUCTURE_EDGE_LIMIT, doctor, envelope, findings_page, impact, relocation_review, structure
+from .scanner import Limits
+
+
+def structure_options(command):
+    command.add_argument("--max-files", type=int, default=STRUCTURE_LIMITS.max_files)
+    command.add_argument("--max-file-kib", type=int, default=STRUCTURE_LIMITS.max_file_bytes // 1024)
+    command.add_argument("--max-total-mib", type=int, default=STRUCTURE_LIMITS.max_total_bytes // (1024*1024))
+    command.add_argument("--max-entries", type=int, default=STRUCTURE_LIMITS.max_entries)
+    command.add_argument("--max-edges", type=int, default=STRUCTURE_EDGE_LIMIT)
+
+
+def structure_limits(args):
+    return Limits(max_files=args.max_files, max_file_bytes=args.max_file_kib*1024,
+                  max_total_bytes=args.max_total_mib*1024*1024, max_entries=args.max_entries)
 
 
 def main(argv=None):
@@ -18,6 +32,8 @@ def main(argv=None):
     for name in ("structure","dependencies","sbom"):
         command = commands.add_parser(name)
         command.add_argument("root",type=Path,nargs="?",default=Path("."))
+        if name == "structure":
+            structure_options(command)
     command = commands.add_parser("advisories")
     command.add_argument("root",type=Path)
     command.add_argument("--osv",type=Path,action="append",required=True)
@@ -27,6 +43,7 @@ def main(argv=None):
     command = commands.add_parser("impact")
     command.add_argument("root",type=Path)
     command.add_argument("paths",nargs="+")
+    structure_options(command)
     command = commands.add_parser("page")
     command.add_argument("root",type=Path,nargs="?",default=Path("."))
     command.add_argument("--offset",type=int,default=0)
@@ -47,7 +64,7 @@ def main(argv=None):
     bom = None
     try:
         if args.command == "structure":
-            result = structure(args.root)
+            result = structure(args.root,structure_limits(args),args.max_edges)
         elif args.command in ("dependencies","sbom"):
             result = dependencies(args.root)
             if args.command == "sbom" and result["complete"]:
@@ -59,7 +76,7 @@ def main(argv=None):
         elif args.command == "licenses":
             result = review_licenses(args.root,args.allow)
         elif args.command == "impact":
-            result = impact(args.root,args.paths)
+            result = impact(args.root,args.paths,structure_limits(args),args.max_edges)
         elif args.command == "page":
             result = findings_page(args.root,args.offset,args.limit,args.max_bytes,args.snapshot,args.severity)
         elif args.command == "quality":

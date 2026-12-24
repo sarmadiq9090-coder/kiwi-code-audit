@@ -1,4 +1,4 @@
-# Advisory insights (0.4.0rc1)
+# Advisory insights (0.4.0rc2)
 
 All commands are read-only towards the inspected project. Run them on trusted local,
 stable snapshots. No target scripts, builds, package installs or network requests occur.
@@ -29,13 +29,21 @@ and `release_eligible: false`. The SBOM output uses its own CycloneDX format.
 
 ## Coverage and limits
 
+The HTML-injection rule omits only a standalone simple-receiver assignment of an empty literal
+with an explicit semicolon; dynamic, compound and ambiguous expressions remain candidates.
+Compact review identifies test-path dynamic-code candidates but does not change their severity
+or the gate. Non-security hash uses require explicit review; no inference from variable names.
+
 - **Structure and impact:** static Python imports under conventional project and
   src layouts, plus a root package. Reports file-level cycles, functions, classes,
   estimated branch-node counts, dynamic-import candidates and imports with no known
   local match. These are not a call graph, data-flow analyzer or full runtime resolver.
   Namespace ambiguity, syntax/read failures and budget exhaustion mark incomplete.
-  Limits: 1,000 Python files, 512 KiB per file, 8 MiB total, 4,000 edges, 10,000
-  inventory entries. Non-Python impact and deleted paths are not inferred. Never
+  Defaults: 3,000 Python files, 512 KiB per file, 24 MiB total, 20,000 edges, 30,000
+  inventory entries. The CLI structure/impact commands accept --max-files, --max-file-kib,
+  --max-total-mib, --max-entries and --max-edges within hard limits (10,000 files, 2 MiB/file,
+  64 MiB total, 30,000 inventory entries, 20,000 edges). Byte-budget exhaustion is reported
+  separately from syntax/encoding errors; incomplete analysis remains exit 2. Non-Python impact and deleted paths are not inferred. Never
   skip tests on the basis of a graph. Files can change between reads; not an atomic snapshot.
 - **Dependencies:** exact bare requirements.txt pins, npm package-lock v2/v3
   without workspace links, NuGet packages.lock.json, Cargo.lock (Python 3.11+
@@ -63,7 +71,7 @@ and `release_eligible: false`. The SBOM output uses its own CycloneDX format.
   malformed evidence. Max 4 MiB per artifact. Names, file paths and raw failure
   messages are not disclosed. Imported evidence is unverified; skipped tests
   are reported, never interpreted as proof of successful testing.
-- **AI pages:** maximum 100 items, total native scan limit 250 findings; pages
+- **AI pages:** maximum 100 items, total native scan limit 1,500 findings (same default scan budget as the core); pages
   serialize to the requested JSON byte limit (JSON only, not MCP transport
   overhead). A continuation requires the preceding finding-set digest, not a
   Git commit or authenticated snapshot. A changed digest returns no rows.

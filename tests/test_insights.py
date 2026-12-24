@@ -99,7 +99,60 @@ class InsightsTests(unittest.TestCase):
 
     def test_structure_byte_limit(self):
         self.write("app.py","#"+"a"*600000)
-        self.assertFalse(structure(self.root)["complete"])
+        got = structure(self.root)
+        self.assertFalse(got["complete"])
+        self.assertEqual(got["incomplete_reasons"], {"file_byte_limit":1})
+
+    def test_total_budget_distinguished_from_syntax_error(self):
+        self.write("a.py", "#"+ "a"*79)
+        self.write("b.py", "#"+ "a"*79)
+        self.write("c.py", "x = 1")
+        got = structure(self.root, Limits(max_file_bytes=100, max_total_bytes=100))
+        self.assertEqual(got["files"], ["a.py"])
+        self.assertEqual(got["incomplete_reasons"], {"byte_limit":2})
+        self.assertFalse(got["complete"])
+
+    def test_large_valid_project_exceeds_old_eight_mib_budget(self):
+        for index in range(20):
+            self.write(f"p{index:02}.py", "#" + "a"*450000)
+        got = structure(self.root)
+        self.assertTrue(got["complete"])
+        self.assertEqual(len(got["files"]),20)
+
+    def test_read_error_is_not_syntax_error(self):
+        self.write("app.py","x=1")
+        with patch("kiwi_code_audit.insights.read_under", side_effect=OSError("private")):
+            got = structure(self.root)
+        self.assertEqual(got["incomplete_reasons"], {"python_read_error":1})
+        self.assertNotIn("private", json.dumps(got))
+
+    def test_edge_limit_stays_fail_closed(self):
+        self.write("a.py","import b\nimport c")
+        self.write("b.py","")
+        self.write("c.py","")
+        got = structure(self.root, edge_limit=1)
+        self.assertFalse(got["complete"])
+        self.assertEqual(got["incomplete_reasons"], {"edge_limit":1})
+        self.assertEqual(len(got["edges"]),1)
+
+    def test_structure_cli_hard_limits(self):
+        self.write("a.py","x=1")
+        for args in (["--max-total-mib","65"],["--max-entries","30001"],["--max-edges","20001"]):
+            with self.subTest(args=args), contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(main(["structure",str(self.root),*args]),2)
+                self.assertEqual(json.loads(out.getvalue())["incomplete_reasons"], {"invalid_input":1})
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(main(["structure",str(self.root),"--max-total-mib","1"]),0)
+            self.assertTrue(json.loads(out.getvalue())["complete"])
+
+    def test_large_findings_page_continuation(self):
+        self.write("a.py","\n".join("eval(user_input)" for _ in range(320)))
+        first = findings_page(self.root)
+        self.assertTrue(first["complete"])
+        self.assertEqual(first["total"], 320)
+        last = findings_page(self.root,offset=300,limit=25,expected_snapshot=first["snapshot"])
+        self.assertEqual(len(last["items"]),20)
+        self.assertIsNone(last["next_offset"])
 
     def test_ignored_dirs(self):
         self.write("app.py","import bad")
