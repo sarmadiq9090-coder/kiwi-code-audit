@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0rc3 — candidate
+
+- Classify narrowly recognized shell PEM-boundary processing as a separate medium-severity review candidate (KCA005); all other private-key markers keep KCA002.
+- Report vendor/test/other path counts for Rust unsafe and transmute candidates and prioritize other paths in compact review without suppressing findings or changing Rust gate severity.
+- Add positive and negative regression cases. No release approval claimed.
+
 ## 0.4.0rc2 — candidate
 
 - Distinguish total/per-file read budget exhaustion from unreadable or unparseable source.
